@@ -6,6 +6,9 @@
 |---|---|---|---|---|
 | 1 | 2026-12-11 | 阳台可用面积约 0.7 × 0.7 m，朝南，置物架放北侧墙角 | young | 目测（待卷尺复测） |
 | 2 | 2026-12-11 | 宿舍每天 0:00–6:00 断电断网 | young | 学校规定 |
+| 3 | 2026-12-13 | Grok bot 云电脑支持定时任务（最短 5 min）和 Webhook 唤醒；持久 Linux 环境，有 Python 3.13、Node 24、curl；能读图；适合出站，不适合开放入站端口 | Grok bot 自测，young 转述 | Grok bot 在其云电脑上执行并汇报 |
+| 4 | 2026-12-13 | Grok bot 云电脑、young 的 Mac 都能访问腾讯云轻量服务器 `:8000/health`（HTTP 200）；Mac 往返 32–38 ms | young / Claude（远程会话） | curl |
+| 5 | 2026-12-13 | ESP32-S3 经 iPhone 个人热点访问腾讯云 `:8000/health`：20/21 次 HTTP 200，57–281 ms，RSSI −44 至 −50 dBm（首次失败发生在热点刚就绪时） | young | `firmware/wifi_test`，[串口日志](evidence/2026-12-13-e2-esp32-relay-health.log) |
 
 ## 待测（测完移到上表）
 - 水泵流量 ml/s（冒烟测试第 3 项）
