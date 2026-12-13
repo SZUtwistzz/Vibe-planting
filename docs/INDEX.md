@@ -10,6 +10,7 @@
 ## Playbook（照着做）
 - [playbook/00-startup-roadmap.md](playbook/00-startup-roadmap.md) —— 到 12-27 的逐日路线图
 - [playbook/01-hardware-smoke-test.md](playbook/01-hardware-smoke-test.md) —— 硬件冒烟测试
+- [playbook/02-firmware-toolchain.md](playbook/02-firmware-toolchain.md) —— 固件编译与烧录环境（PlatformIO，Mac/Windows）
 
 ## Verified facts（实测事实）
 - [verified-facts/facts.md](verified-facts/facts.md) —— 实测事实表 + 待测清单
@@ -22,6 +23,7 @@
 - [decisions/0000-template.md](decisions/0000-template.md) —— 模板
 - [decisions/0001-docs-and-collaboration.md](decisions/0001-docs-and-collaboration.md) —— 文档与协作机制
 - [decisions/0002-cloud-relay.md](decisions/0002-cloud-relay.md) —— 云端中转放哪（提议）
+- [decisions/0003-firmware-toolchain.md](decisions/0003-firmware-toolchain.md) —— 固件工具链：PlatformIO + Arduino（pioarduino）
 
 ## Logs
 - [logs/README.md](logs/README.md) —— 种植日志规则

@@ -2,12 +2,11 @@
 
 目的：在搭架子之前，逐个确认每个电子件是好的、引脚是对的。每一项通过后，把结果写进 `../verified-facts/facts.md`。
 
-固件：`firmware/smoke_test/`（Arduino IDE 或 PlatformIO 都行）。串口 115200，输入单个字母执行一项测试。
+固件：`firmware/smoke_test/`，用 PlatformIO 编译烧录（环境搭建见 [02-firmware-toolchain.md](02-firmware-toolchain.md)）。串口 115200，输入单个字母执行一项测试。
 
 ## 0. 准备
 - [ ] 对照**普中 ESP32-S3 N16R8 原理图**核对 `config.h` 的引脚，避开：摄像头占用的脚、GPIO 0/3/45/46（启动配置脚）、19/20（USB）、26–32（flash）、35–37（八线 PSRAM）
-- [ ] Arduino IDE 装好 esp32 开发板包，开发板选 `ESP32S3 Dev Module`，PSRAM 选 `OPI PSRAM`
-- [ ] 安装库：`Adafruit SHT31`、`BH1750`（作者 claws）、`RTClib`（Adafruit）
+- [ ] 按 [02-firmware-toolchain.md](02-firmware-toolchain.md) 装好 PlatformIO，板子接 **UART** 口，`pio run` 能编译通过（库由 `platformio.ini` 自动安装）
 - [ ] 复制 `secrets.h.example` 为 `secrets.h`，填入 WiFi
 
 ## 1. I2C 扫描（命令 `i`）

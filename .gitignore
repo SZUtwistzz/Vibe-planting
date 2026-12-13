@@ -5,3 +5,4 @@ secrets.h
 build/
 .pio/
 __pycache__/
+.vscode/

@@ -1,0 +1,30 @@
+name: firmware-build
+on:
+  pull_request:
+    paths: ['firmware/**', '.github/workflows/firmware-build.yml']
+  push:
+    branches: [main]
+    paths: ['firmware/**', '.github/workflows/firmware-build.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [smoke_test]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/**/platformio.ini') }}
+      - run: pip install platformio
+      - name: 用 example 生成占位 secrets.h
+        working-directory: firmware/${{ matrix.project }}
+        run: cp secrets.h.example secrets.h
+      - name: 编译
+        working-directory: firmware/${{ matrix.project }}
+        run: pio run
