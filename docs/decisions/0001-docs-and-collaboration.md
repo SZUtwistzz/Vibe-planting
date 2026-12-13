@@ -5,7 +5,7 @@
 - 提出人：young
 
 ## 决定
-- 私有仓库，`main` 只通过 PR 合并
+- 公开仓库（2026-12-13 young 决定），`main` 只通过 PR 合并
 - `AGENTS.md` 是唯一的 agent 规则文件；`CLAUDE.md`、`GEMINI.md` 只写一行指向它
 - 文档按**目录**分类（playbook / verified-facts / inventory / decisions / logs），不按 git 分支分类
 - `docs/INDEX.md` 是 wiki 索引，CI 检查每个文档都已登记
