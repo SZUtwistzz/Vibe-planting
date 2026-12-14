@@ -1,0 +1,17 @@
+# 2026-12-14 最小数据链路测试（relay v0.1 + firmware/link_test，普中 ESP32-S3 N16R8 自己的板子）
+# 服务器 IP、token 已打码
+relay: systemd vibe-relay active/enabled, restarts=0
+e2e_check (server localhost): 11/11 ALL PASS
+e2e_check (Mac -> public ***:8000): 11/11 ALL PASS
+build: RAM 18%, Flash 17%, link_test.ino unchanged; upload 921600 fails ("Unable to verify flash chip connection"), 460800 OK
+[cam] OK psram=1
+[wifi] OK in 1250 ms rssi=-36   (later ~ -32)
+[http] POST /api/telemetry -> 200   130-200 ms
+[http] GET /api/plan -> 200   113 ms (v2)
+[cam] 640x480 ~14.5 KB ; POST /api/photo -> 200  first after boot 2774 ms, then 300-515 ms
+[http] GET /api/command/next -> 200   60-160 ms
+~90 s: 13 requests, fail=0
+bot POST /api/command #3 {"action":"photo"}  -> device ack after ~12 s: done "photo uploaded"
+bot POST /api/command #4 {"action":"light","on":true} -> device ack after ~22 s: done "simulated light on"
+GET /api/state: telemetry fw=link_test sim_light=true cam_ok=true
+GET /api/photos/latest: 17445 bytes, image normal (no tearing / color errors)
