@@ -35,7 +35,7 @@
 | bot | `GET /api/state` | 最新遥测 + 最新照片 URL + 计划 + 最近 10 条命令及结果 |
 | bot | `GET /api/telemetry?limit=N`、`GET /api/photos`、`GET /api/photos/<name>\|latest`、`GET /api/log` | 历史数据 |
 | bot | `PUT /api/plan` | 写新计划，版本号自动 +1 |
-| bot | `POST /api/command` | 下发即时指令，如 `{"action":"water","ml":20}`，必须有 `action` |
+| bot | `POST /api/command` | 下发即时指令，如 `{"action":"water","pump_ms":1500}`（流量标定前用毫秒），必须有 `action` |
 | bot | `POST /api/log` | 写决策理由 |
 
 链路自检：`python3 relay/e2e_check.py http://<host>:8000 <device_token> <bot_token>`。
