@@ -10,6 +10,7 @@
 ## Playbook（照着做）
 - [playbook/00-startup-roadmap.md](playbook/00-startup-roadmap.md) —— 到 12-27 的逐日路线图
 - [playbook/01-hardware-smoke-test.md](playbook/01-hardware-smoke-test.md) —— 硬件冒烟测试
+- [playbook/02-wiring-and-breadboard.md](playbook/02-wiring-and-breadboard.md) —— 开发板接口定位与面包板接线指南
 
 ## Verified facts（实测事实）
 - [verified-facts/facts.md](verified-facts/facts.md) —— 实测事实表 + 待测清单
