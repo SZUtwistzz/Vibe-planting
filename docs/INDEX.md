@@ -30,4 +30,4 @@
 - `firmware/` 固件（`smoke_test/config.h`、`cam_test/config.h` 为引脚唯一真源）
 - `hardware/` 结构设计 v1（OpenSCAD、图纸、离线 3D 页面）
 - `relay/` 云端中转服务（Python 标准库，部署说明见 `relay/README.md`）
-- `bot/` Grok bot 的工具与提示词（待建）
+- `bot/` Grok bot 的工具（`vibe.py`、`tools.md`）与系统提示词（`system_prompt.md`）
