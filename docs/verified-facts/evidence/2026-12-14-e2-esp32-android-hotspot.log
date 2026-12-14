@@ -1,0 +1,10 @@
+# E2 复测：ESP32-S3（借用板）→ 常驻宿舍的 Android 手机热点（2.4 GHz、WPA2）→ 腾讯云 :8000/health
+# 固件 firmware/wifi_test v2，2026-12-14 01:06（北京时间），young 采集，服务器 IP 已打码
+01:06:10.848 > [scan] >> <热点>               ch=11 rssi= -35 WPA2
+01:06:10.881 > [scan] 7 networks, target FOUND
+01:06:11.087 > [wifi] connecting ...
+01:06:13.614 > [wifi] OK in 2499 ms  rssi=-35 dBm  ch=11
+01:06:13.762 > [http] 200 in 148 ms  rssi=-35  ok=1 fail=0
+01:06:23.815 > [http] 200 in 52 ms  rssi=-34  ok=2 fail=0
+01:06:33.870 > [http] 200 in 53 ms  rssi=-36  ok=3 fail=0
+# 此前因密码填错出现 disconnected reason=15（4-way handshake timeout），改正后立即连上
