@@ -21,7 +21,7 @@
 ## Decisions（ADR）
 - [decisions/0000-template.md](decisions/0000-template.md) —— 模板
 - [decisions/0001-docs-and-collaboration.md](decisions/0001-docs-and-collaboration.md) —— 文档与协作机制
-- [decisions/0002-cloud-relay.md](decisions/0002-cloud-relay.md) —— 云端中转放哪（提议）
+- [decisions/0002-cloud-relay.md](decisions/0002-cloud-relay.md) —— 云端中转放哪（已接受：腾讯云）
 
 ## Logs
 - [logs/README.md](logs/README.md) —— 种植日志规则
@@ -29,4 +29,5 @@
 ## 其他目录
 - `firmware/` 固件（`smoke_test/config.h`、`cam_test/config.h` 为引脚唯一真源）
 - `hardware/` 结构设计 v1（OpenSCAD、图纸、离线 3D 页面）
+- `relay/` 云端中转服务（Python 标准库，部署说明见 `relay/README.md`）
 - `bot/` Grok bot 的工具与提示词（待建）
