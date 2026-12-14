@@ -1,0 +1,24 @@
+# E2：ESP32-S3（借用板）→ iPhone 个人热点 → 腾讯云 :8000/health
+# 固件 firmware/wifi_test（每 10 s GET 一次），2026-12-14 00:41–00:45（北京时间），young 采集，服务器 IP 已打码
+00:41:28.534 > [wifi] FAILED status=6   # 之前热点未就绪，连续失败；热点就绪后自动重连成功
+00:41:43.538 > [http] FAIL code=-1 (connection refused) in 5004 ms  ok=0 fail=1
+00:41:53.630 > [http] 200 in 92 ms  rssi=-44  ok=1 fail=1
+00:42:03.730 > [http] 200 in 98 ms  rssi=-45  ok=2 fail=1
+00:42:13.872 > [http] 200 in 141 ms  rssi=-45  ok=3 fail=1
+00:42:23.955 > [http] 200 in 81 ms  rssi=-45  ok=4 fail=1
+00:42:34.150 > [http] 200 in 194 ms  rssi=-46  ok=5 fail=1
+00:42:44.270 > [http] 200 in 119 ms  rssi=-46  ok=6 fail=1
+00:42:54.353 > [http] 200 in 82 ms  rssi=-44  ok=7 fail=1
+00:43:04.636 > [http] 200 in 281 ms  rssi=-45  ok=8 fail=1
+00:43:14.713 > [http] 200 in 76 ms  rssi=-46  ok=9 fail=1
+00:43:24.851 > [http] 200 in 137 ms  rssi=-45  ok=10 fail=1
+00:43:34.974 > [http] 200 in 122 ms  rssi=-45  ok=11 fail=1
+00:43:45.050 > [http] 200 in 75 ms  rssi=-45  ok=12 fail=1
+00:43:55.131 > [http] 200 in 80 ms  rssi=-45  ok=13 fail=1
+00:44:05.190 > [http] 200 in 57 ms  rssi=-45  ok=14 fail=1
+00:44:15.250 > [http] 200 in 60 ms  rssi=-44  ok=15 fail=1
+00:44:25.324 > [http] 200 in 72 ms  rssi=-49  ok=16 fail=1
+00:44:35.398 > [http] 200 in 73 ms  rssi=-50  ok=17 fail=1
+00:44:45.476 > [http] 200 in 77 ms  rssi=-49  ok=18 fail=1
+00:44:55.549 > [http] 200 in 72 ms  rssi=-49  ok=19 fail=1
+00:45:05.635 > [http] 200 in 85 ms  rssi=-49  ok=20 fail=1
