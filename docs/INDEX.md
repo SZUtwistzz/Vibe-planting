@@ -27,6 +27,6 @@
 - [logs/README.md](logs/README.md) —— 种植日志规则
 
 ## 其他目录
-- `firmware/` 固件（`smoke_test/config.h` 是引脚唯一真源）
+- `firmware/` 固件（`smoke_test/config.h`、`cam_test/config.h` 为引脚唯一真源）
 - `hardware/` 结构设计 v1（OpenSCAD、图纸、离线 3D 页面）
 - `bot/` Grok bot 的工具与提示词（待建）
