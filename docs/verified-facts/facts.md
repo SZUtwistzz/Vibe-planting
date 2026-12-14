@@ -10,6 +10,7 @@
 | 4 | 2026-12-13 | Grok bot 云电脑、young 的 Mac 都能访问腾讯云轻量服务器 `:8000/health`（HTTP 200）；Mac 往返 32–38 ms | young / Claude（远程会话） | curl |
 | 5 | 2026-12-13 | ESP32-S3 经 iPhone 个人热点访问腾讯云 `:8000/health`：20/21 次 HTTP 200，57–281 ms，RSSI −44 至 −50 dBm（首次失败发生在热点刚就绪时） | young | `firmware/wifi_test`，[串口日志](evidence/2026-12-13-e2-esp32-relay-health.log) |
 | 6 | 2026-12-14 | ESP32-S3 经常驻宿舍的 Android 手机热点（2.4 GHz、WPA2）连上 2.5 s，访问腾讯云 `:8000/health` 3/3 次 HTTP 200，52–148 ms，RSSI −35 dBm；ESP32 正式联网用这台手机热点 | young | `firmware/wifi_test` v2，[串口日志](evidence/2026-12-14-e2-esp32-android-hotspot.log) |
+| 7 | 2026-12-14 | 普中 ESP32-S3-WROOM-1-N16R8 + OV2640（120° 异面 FPC）：Arduino IDE 需开 OPI PSRAM（实测 8192 KB）；异面 FPC 插主板下接座需金手指朝下；PCB 实际数据线为 ESP32S3-EYE 顺序（D1=9、D3=10、D4=12，原理图 PDF 误标为 12/9/10）；与 smoke_test 引脚无冲突（IO1 板载 SD_CS 10K 上拉） | 队友 | 实测串口日志（PID=0x26 VER=0x42、RGB565 38ms 出图）与网页预览（RGB565-BMP / VGA JPEG），配置见 `firmware/cam_test/config.h` |
 
 ## 待测（测完移到上表）
 - 水泵流量 ml/s（冒烟测试第 3 项）

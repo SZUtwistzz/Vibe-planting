@@ -33,8 +33,8 @@
 ## 5. WiFi（命令 `w`）
 - [ ] 在宿舍阳台的位置连上 WiFi，记录 RSSI（低于 -75 dBm 要考虑挪路由或换天线）
 
-## 6. 摄像头（下一步）
-冒烟测试先不含 OV2640。等确认普中板的摄像头引脚定义后，再单独用 `CameraWebServer` 示例测试。
+## 6. 摄像头（已验证引脚）
+冒烟测试先不含 OV2640。普中板实测摄像头引脚见 `firmware/cam_test/config.h`（已修正原理图 D1/D3/D4 丝印偏差），单独测试使用 `firmware/cam_test/cam_test.ino`。
 
 ## 通过后
 - 拍一张接线照片，存为 `docs/verified-facts/evidence/2026-12-13-smoke-wiring.jpg`
