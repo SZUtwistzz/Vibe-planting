@@ -25,8 +25,7 @@ CST = timezone(timedelta(hours=8))  # 宿舍和计划都用北京时间
 # 【假设】水泵流量未实测，下面两个数等实测后按 facts 更新。
 SOFT_MAX_ML_PER_EVENT = 60
 SOFT_MAX_ML_PER_DAY = 400
-OUTAGE = ("00:00", "06:00")  # 断电断网时段（facts #2）
-STALE_MIN = 10               # 非断网时段遥测超过这么久没更新 = 设备离线
+STALE_MIN = 10  # 遥测超过这么久没更新 = 设备离线（宿舍已 24 h 供电联网，facts #9）
 
 
 def load_config():
@@ -82,11 +81,6 @@ def parse_ts(s):
     return datetime.fromisoformat(s) if s else None
 
 
-def in_outage(t):
-    hm = t.astimezone(CST).strftime("%H:%M")
-    return OUTAGE[0] <= hm < OUTAGE[1]
-
-
 def to_cst(s):
     t = parse_ts(s)
     return t.astimezone(CST).strftime("%m-%d %H:%M:%S") if t else None
@@ -103,13 +97,12 @@ def cmd_state(a):
     warn = []
     if tel is None:
         warn.append("relay 里还没有任何遥测")
-    elif age > STALE_MIN and not in_outage(now):
-        warn.append(f"设备离线：遥测已 {age} 分钟没更新（不在断网时段）")
+    elif age > STALE_MIN:
+        warn.append(f"设备离线：遥测已 {age} 分钟没更新")
     if pending:
         warn.append(f"{len(pending)} 条命令还没执行完：{[c['id'] for c in pending]}")
     out({
         "now_cst": now.astimezone(CST).strftime("%Y-%m-%d %H:%M:%S"),
-        "in_outage_window": in_outage(now),
         "telemetry_age_min": age,
         "warnings": warn,
         "telemetry": tel and {**tel, "ts_cst": to_cst(tel["ts"])},
@@ -166,8 +159,6 @@ def validate_plan(p):
             errs.append(f"light[{i}] 应为 [\"HH:MM\", \"HH:MM\"]")
         elif w[0] >= w[1]:
             errs.append(f"light[{i}] 开始必须早于结束，且不跨零点")
-        elif w[0] < OUTAGE[1]:
-            warns.append(f"light[{i}] 落在 00:00–06:00 断电时段，会吃充电宝电量")
     total = 0
     for i, w in enumerate(p.get("water", [])):
         if not (isinstance(w, dict) and isinstance(w.get("at"), str) and HM.match(w["at"])):
@@ -207,9 +198,10 @@ def send_command(body, wait):
         die(f"已有同类命令 {[c['id'] for c in busy]} 还没执行完，先等它们的结果，不要重复下发", 3)
     r = call("POST", "/api/command", body)
     cid = r["id"]
-    if in_outage(parse_ts(s["server_ts"])):
+    tel = s.get("telemetry")
+    if not tel or (parse_ts(s["server_ts"]) - parse_ts(tel["ts"])).total_seconds() > STALE_MIN * 60:
         return out({"id": cid, "status": "pending",
-                    "note": "现在是 00:00–06:00 断网时段，命令会在 06:00 后才被设备取走"})
+                    "note": "设备当前离线（遥测超过 10 分钟没更新），命令已排队，设备恢复后才会执行"})
     deadline = time.time() + wait
     while time.time() < deadline:
         time.sleep(5)

@@ -1,7 +1,7 @@
 # Grok bot 工具说明（v0.1）
 
 bot 只通过一个工具和系统打交道：`bot/vibe.py`。它是对 relay 接口（`docs/architecture.md`）的薄封装，
-另外加了校验，防止常见错误（比如单位写错、重复下发命令、在断网时段干等）。只用 Python 3 标准库。
+另外加了校验，防止常见错误（比如单位写错、重复下发命令、设备离线时干等）。只用 Python 3 标准库。
 
 > 本文件同时是**固件的接口契约**：下面"计划格式"和"命令格式"一节，正式固件必须按它实现。
 > 现在的 `firmware/link_test` 只模拟执行 water / light，不驱动水泵和灯。
@@ -31,7 +31,7 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 ### 读
 | 子命令 | 用途 | 关键输出 |
 |---|---|---|
-| `state` | 每次醒来第一步，一次看全 | `now_cst`、`in_outage_window`、`telemetry_age_min`、`warnings[]`、`telemetry`、`latest_photo`、`plan`、`recent_commands`（最近 10 条，含 `status` 和 `result`） |
+| `state` | 每次醒来第一步，一次看全 | `now_cst`、`telemetry_age_min`、`warnings[]`、`telemetry`、`latest_photo`、`plan`、`recent_commands`（最近 10 条，含 `status` 和 `result`） |
 | `history [--limit 48] [--fields a,b]` | 看趋势（土壤湿度变化、温度） | `rows[]`，旧→新 |
 | `photo [--name X] [--out PATH]` | 把照片下到本地文件，然后**用读图能力打开** | `saved`、`bytes`、`taken_cst` |
 | `photos [--limit 10]` | 列最近照片的文件名，用来做前后对比 | `name`、`cst`、`bytes` |
@@ -39,7 +39,7 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 | `logs [--limit 20]` | 读自己以前写的决策日志（新→旧） | — |
 
 `state.warnings` 里可能出现：
-- `设备离线：遥测已 N 分钟没更新（不在断网时段）`：设备不在线。必须写 `alert` 日志并告诉 young（见系统提示词）。
+- `设备离线：遥测已 N 分钟没更新`：设备不在线。必须写 `alert` 日志并告诉 young（见系统提示词）。
 - `N 条命令还没执行完`：先等结果，别再下发同类命令。
 
 ### 写
@@ -55,7 +55,7 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 - `status: done` + `result`：设备已执行，`result.detail` 里有实际情况（比如被固件上限截断）。
 - `status: failed`：设备执行失败，看 `result.detail`。
 - `pending_or_delivered`：没等到 ack。下次醒来用 `state` 查这条命令的 id，**不要重发**。
-- 在 00:00–06:00 断网时段下发：命令会排队，06:00 之后才执行。工具会直接返回并提示。
+- 设备离线时下发：命令会排队，设备恢复后才执行。工具会直接返回并提示。
 
 ## 计划格式（schema 1）
 ```json
@@ -69,10 +69,9 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 - `light`：开灯时段列表，北京时间 `HH:MM`，开始早于结束，不跨零点。设备在时段内开灯，其余时间关灯。
 - `water`：每天定时浇水，`ml` 为两盆合计。
 - `reason`：必填，一句话。
-- 计划每天重复执行，直到被新计划替换。**断网时段（00:00–06:00）设备照常按最近一次计划执行**，所以计划必须对没人看着的 6 小时也安全。
+- 计划每天重复执行，直到被新计划替换。**设备掉线时照常按最近一次计划执行**，所以计划必须在 bot 看不到数据的几个小时里也安全。
 - 校验（工具侧软上限，只拦明显错误）：单次 ≤ 60 ml，每天合计 ≤ 400 ml。【假设】这两个数是在水泵流量实测之前定的，实测后按 `docs/verified-facts/facts.md` 调整。
 - **固件硬上限**（`firmware/smoke_test/config.h`：单次运行 3 s，每日累计 60 s）bot 无法越过。超出部分固件直接不执行，并在 ack / 遥测里说明。
-- 灯开在 00:00–06:00 会有警告：那段时间宿舍断电，灯靠充电宝供电。
 
 ## 命令格式（`POST /api/command`，由工具生成）
 | action | 字段 | 设备行为（正式固件需实现） |
