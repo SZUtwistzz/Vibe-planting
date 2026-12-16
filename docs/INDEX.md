@@ -11,6 +11,7 @@
 - [playbook/00-startup-roadmap.md](playbook/00-startup-roadmap.md) —— 到 12-27 的逐日路线图
 - [playbook/01-hardware-smoke-test.md](playbook/01-hardware-smoke-test.md) —— 硬件冒烟测试
 - [playbook/02-wiring-and-breadboard.md](playbook/02-wiring-and-breadboard.md) —— 开发板接口定位与面包板接线指南
+- [playbook/03-full-rebuild-and-control-guide.md](playbook/03-full-rebuild-and-control-guide.md) —— 全套硬件重装与控制逻辑指南
 
 ## Verified facts（实测事实）
 - [verified-facts/facts.md](verified-facts/facts.md) —— 实测事实表 + 待测清单
@@ -23,6 +24,7 @@
 - [decisions/0000-template.md](decisions/0000-template.md) —— 模板
 - [decisions/0001-docs-and-collaboration.md](decisions/0001-docs-and-collaboration.md) —— 文档与协作机制
 - [decisions/0002-cloud-relay.md](decisions/0002-cloud-relay.md) —— 云端中转放哪（已接受：腾讯云）
+- [decisions/0003-ads1115-and-actuator-wiring.md](decisions/0003-ads1115-and-actuator-wiring.md) —— 采用 ADS1115 采集土壤湿度与混合执行器接线方案
 
 ## Logs
 - [logs/README.md](logs/README.md) —— 种植日志规则

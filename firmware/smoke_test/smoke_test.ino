@@ -5,13 +5,15 @@
 #include <Adafruit_SHT31.h>
 #include <BH1750.h>
 #include <RTClib.h>
+#include <Adafruit_ADS1X15.h>
 #include "config.h"
 #include "secrets.h"
 
 Adafruit_SHT31 sht31;
 BH1750 lightMeter;
 RTC_DS3231 rtc;
-bool shtOk = false, bhOk = false, rtcOk = false, lightOn = false;
+Adafruit_ADS1115 ads;
+bool shtOk = false, bhOk = false, rtcOk = false, adsOk = false, lightOn = false;
 unsigned long pumpMsToday = 0;
 
 void i2cScan() {
@@ -20,7 +22,7 @@ void i2cScan() {
     Wire.beginTransmission(a);
     if (Wire.endTransmission() == 0) { Serial.printf("  found 0x%02X\n", a); n++; }
   }
-  Serial.printf("I2C: %d device(s). 期望 0x44 SHT31, 0x23 BH1750, 0x68 DS3231\n", n);
+  Serial.printf("I2C: %d device(s). 期望 0x44 SHT31, 0x23 BH1750, 0x68 DS3231, 0x48 ADS1115\n", n);
 }
 
 void readSensors() {
@@ -28,7 +30,14 @@ void readSensors() {
   else Serial.println("SHT31: 未初始化");
   if (bhOk) Serial.printf("BH1750: %.1f lux\n", lightMeter.readLightLevel());
   else Serial.println("BH1750: 未初始化");
-  Serial.printf("Soil raw: #1=%d  #2=%d\n", analogRead(PIN_SOIL_1), analogRead(PIN_SOIL_2));
+  if (adsOk) {
+    int16_t a0 = ads.readADC_SingleEnded(SOIL_1_ADS_CH);
+    int16_t a1 = ads.readADC_SingleEnded(SOIL_2_ADS_CH);
+    Serial.printf("ADS1115 Soil: A0=%d (%.3f V)  A1=%d (%.3f V)\n",
+                  a0, ads.computeVolts(a0), a1, ads.computeVolts(a1));
+  } else {
+    Serial.printf("Soil raw (GPIO): #1=%d  #2=%d\n", analogRead(PIN_SOIL_1), analogRead(PIN_SOIL_2));
+  }
   if (rtcOk) {
     DateTime now = rtc.now();
     Serial.printf("DS3231: %04d-%02d-%02d %02d:%02d:%02d, %.2f C, lostPower=%d\n",
@@ -68,7 +77,9 @@ void setup() {
   shtOk = sht31.begin(0x44);
   bhOk = lightMeter.begin(BH1750::CONTINUOUS_HIGH_RES_MODE);
   rtcOk = rtc.begin();
-  Serial.printf("Init: SHT31=%d BH1750=%d DS3231=%d\n", shtOk, bhOk, rtcOk);
+  ads.setGain(GAIN_ONE);  // ±4.096 V 量程，适配 3.3 V 土壤探头
+  adsOk = ads.begin(ADS1115_ADDR);
+  Serial.printf("Init: SHT31=%d BH1750=%d DS3231=%d ADS1115=%d\n", shtOk, bhOk, rtcOk, adsOk);
   Serial.println("命令: i r t p l w");
 }
 
