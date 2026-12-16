@@ -10,6 +10,7 @@
 ## Playbook（照着做）
 - [playbook/00-startup-roadmap.md](playbook/00-startup-roadmap.md) —— 到 12-27 的逐日路线图
 - [playbook/01-hardware-smoke-test.md](playbook/01-hardware-smoke-test.md) —— 硬件冒烟测试
+- [playbook/02-shelf-assembly.md](playbook/02-shelf-assembly.md) —— 上架安装：传感器、板子、水路的位置（含标注图）
 
 ## Verified facts（实测事实）
 - [verified-facts/facts.md](verified-facts/facts.md) —— 实测事实表 + 待测清单
