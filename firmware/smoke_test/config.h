@@ -18,6 +18,28 @@
 #define SOIL_1_ADS_CH   0
 #define SOIL_2_ADS_CH   1
 
+// OV2640 摄像头引脚（实测普中板 PCB 为 ESP32S3-EYE 顺序：D1=9, D3=10, D4=12）
+#define CAM_PIN_PWDN   -1
+#define CAM_PIN_RESET  -1
+#define CAM_PIN_XCLK   15
+#define CAM_PIN_SIOD    4
+#define CAM_PIN_SIOC    5
+#define CAM_PIN_D0     11
+#define CAM_PIN_D1      9
+#define CAM_PIN_D2      8
+#define CAM_PIN_D3     10
+#define CAM_PIN_D4     12
+#define CAM_PIN_D5     18
+#define CAM_PIN_D6     17
+#define CAM_PIN_D7     16
+#define CAM_PIN_VSYNC   6
+#define CAM_PIN_HREF    7
+#define CAM_PIN_PCLK   13
+
+#define CAM_XCLK_FREQ_HZ  8000000
+#define CAM_FRAME_SIZE    FRAMESIZE_SVGA  // 800x600放内部DRAM，兼顾清晰度且无PSRAM总线横条纹
+#define CAM_JPEG_QUALITY  10              // 0-63，越小画质越高
+
 // 安全硬上限（bot 无法越过）
 #define PUMP_MAX_RUN_MS        3000UL  // 单次最长运行
 #define PUMP_DAILY_MAX_MS     60000UL  // 每日累计上限，按实测流量换算成 ml 后再调

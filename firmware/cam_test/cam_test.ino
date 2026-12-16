@@ -47,6 +47,9 @@ const char INDEX_HTML[] PROGMEM = R"HTML(<!doctype html>
   <div class="bar">
     <button onclick="grab()">单拍一张</button>
     <button id="toggleBtn" onclick="toggleAuto()">暂停自动刷新</button>
+    <button onclick="hit('/set_size?s=vga')">VGA 640x480</button>
+    <button onclick="hit('/set_size?s=xga')">XGA 1024x768</button>
+    <button onclick="hit('/set_size?s=uxga')">UXGA 1600x1200</button>
     <button onclick="hit('/toggle_mode')">切换 JPEG/BMP</button>
     <button onclick="hit('/toggle_bar')">开关彩条</button>
   </div>
@@ -111,9 +114,10 @@ bool initCameraEx(pixformat_t fmt, framesize_t fs, int xclkHz, bool usePsram) {
   cfg.grab_mode = CAMERA_GRAB_WHEN_EMPTY;
 
   if (usePsram && psramFound()) {
-    cfg.frame_size = fs;
+    // JPEG 按最高 UXGA 预留 PSRAM 缓冲，方便网页在线无损切 VGA / XGA / UXGA
+    cfg.frame_size = (fmt == PIXFORMAT_JPEG) ? FRAMESIZE_UXGA : fs;
     cfg.jpeg_quality = CAM_JPEG_QUALITY;
-    cfg.fb_count = 2;
+    cfg.fb_count = (fmt == PIXFORMAT_JPEG) ? 1 : 2;
     cfg.fb_location = CAMERA_FB_IN_PSRAM;
   } else {
     if (usePsram && !psramFound()) {
@@ -146,6 +150,7 @@ bool initCamera() {
   }
   sensor_t *s = esp_camera_sensor_get();
   if (s) {
+    if (!rgbMode) s->set_framesize(s, fs);
     if (colorBar) s->set_colorbar(s, 1);
     Serial.printf("[OK] 摄像头已就绪 (%s): PID=0x%02X, VER=0x%02X\n",
                   rgbMode ? "RGB565-BMP" : "JPEG", s->id.PID, s->id.VER);
@@ -357,6 +362,20 @@ void setupWebServer() {
     if (s) s->set_colorbar(s, colorBar ? 1 : 0);
     server.send(200, "text/plain; charset=utf-8",
                 colorBar ? "彩条测试: 开" : "彩条测试: 关");
+  });
+  server.on("/set_size", HTTP_GET, []() {
+    if (rgbMode) {
+      server.send(400, "text/plain; charset=utf-8", "请先切回 JPEG 模式再调高清分辨率");
+      return;
+    }
+    String arg = server.arg("s");
+    framesize_t target = FRAMESIZE_XGA;
+    const char *label = "XGA (1024x768)";
+    if (arg == "vga")       { target = FRAMESIZE_VGA;  label = "VGA (640x480)"; }
+    else if (arg == "uxga") { target = FRAMESIZE_UXGA; label = "UXGA (1600x1200)"; }
+    sensor_t *s = esp_camera_sensor_get();
+    if (s) s->set_framesize(s, target);
+    server.send(200, "text/plain; charset=utf-8", String("分辨率已切为 ") + label);
   });
   auto handleFrame = []() {
     if (!camReady) {
