@@ -594,7 +594,12 @@ class Handler(BaseHTTPRequestHandler):
         if n > limit:
             self.send_json(413, {"error": "too large", "limit": limit})
             return None
-        return self.rfile.read(n) if n else b""
+        data = self.rfile.read(n) if n else b""
+        if len(data) < n:            # 设备传到一半断了：不能把半截照片存下来
+            self.close_connection = True
+            self.send_json(400, {"error": "incomplete body", "got": len(data), "expected": n})
+            return None
+        return data
 
     def json_body(self, limit=MAX_JSON):
         raw = self.body(limit)
