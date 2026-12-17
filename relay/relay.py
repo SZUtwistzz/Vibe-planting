@@ -33,6 +33,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from anomaly import AnomalyWatcher, light_should_be_on  # noqa: E402  ADR-0006
+
 VERSION = "0.3"
 HERE = Path(__file__).resolve().parent
 PORT = int(os.environ.get("RELAY_PORT", "8000"))
@@ -291,6 +294,26 @@ class TelemetryState:
 
 
 TEL = TelemetryState()
+
+
+def light_expected(now_s):
+    """给异常检测用：按 bot 的意图（最近的开关灯命令 + 当前计划）推算灯现在该不该亮。"""
+    rows = q("SELECT ts_ms, body, status FROM commands WHERE json_extract(body, '$.action') = 'light' "
+             "ORDER BY id DESC LIMIT 20")
+    cmds = []
+    for r in rows:
+        body = json.loads(r["body"])
+        if r["status"] == "done" and body.get("source") == "dashboard":
+            body["source"] = "human"
+        cmds.append({"ts_s": (r["ts_ms"] or 0) / 1000, "command": body, "status": r["status"]})
+    plan = latest_plan()["plan"]
+    plan_exec = bool((TEL.last_body or {}).get("plan_exec"))
+    return light_should_be_on(cmds, plan, plan_exec, now_s)
+
+
+# 异常检测（relay/anomaly.py，ADR-0006）：异常写进同一张事件表，GROK_WEBHOOK_URL 设了才叫醒 bot
+WATCH = AnomalyWatcher(emit=lambda level, type_, summary, detail: EVENTS.emit("server", level, type_, summary, detail),
+                       light_expected=light_expected)
 
 
 def fmt_dur(s):
@@ -840,6 +863,11 @@ class Handler(BaseHTTPRequestHandler):
             if obj is None:
                 return
             ts = TEL.live(obj)
+            try:
+                WATCH.on_telemetry(obj)   # 只喂实时遥测，补传的旧数据不进异常检测
+            except Exception:
+                traceback.print_exc()
+                EVENTS.emit("server", "error", "server.exception", "异常检测出错", {"traceback": traceback.format_exc()[-4000:]})
             i = ex("INSERT INTO telemetry(ts, ts_ms, body) VALUES(?, ?, ?)", (ms_to_iso(ts), ts, json.dumps(obj)))
             return self.send_json(200, {"ok": True, "id": i, "plan_version": latest_plan()["version"],
                                         "server_ms": now_ms()})
@@ -1134,7 +1162,7 @@ def query_events(qs):
     return {"events": evs, "latest_id": latest, "order": order.lower()}
 
 
-TIMELINE_TYPES = ("water.run", "light.state", "plan.put", "human.command", "human.login", "bot.decision", "bot.alert",
+TIMELINE_TYPES = ("server.wake_bot", "water.run", "light.state", "plan.put", "human.command", "human.login", "bot.decision", "bot.alert",
                   "telemetry.gap_start", "telemetry.gap_end", "esp.reboot_detected", "esp.boot", "esp.pump_cap",
                   "server.start")
 
@@ -1144,7 +1172,7 @@ def timeline(qs):
     since = int_arg(qs, "since", iso_ms(T0) or 0)
     until = int_arg(qs, "until", now_ms())
     rows = q(f"SELECT id, ts_ms, type, summary, detail FROM events WHERE ts_ms BETWEEN ? AND ? "
-             f"AND type IN ({','.join('?' * len(TIMELINE_TYPES))}) ORDER BY ts_ms LIMIT 20000",
+             f"AND (type IN ({','.join('?' * len(TIMELINE_TYPES))}) OR type LIKE 'anomaly.%') ORDER BY ts_ms LIMIT 20000",
              (since, until, *TIMELINE_TYPES))
     markers, offline, open_gap = [], [], None
     for r in rows:
@@ -1260,6 +1288,7 @@ def housekeeping(stop):
     while not stop.wait(HOUSEKEEPING_S):
         try:
             TEL.check_gap()
+            WATCH.tick()   # 离线判定 + 合并后的 webhook 叫醒（最多阻塞 10 s）
             t = time.time()
             if t - last_traffic >= 600:
                 TRAFFIC.flush()

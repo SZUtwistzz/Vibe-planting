@@ -212,6 +212,17 @@ class EventsTest(Base):
         self.assertIn("light.state", types)
 
 
+class AnomalyIntegrationTest(Base):
+    def test_anomaly_events_land_in_event_table_and_timeline(self):
+        for _ in range(3):
+            self.call("POST", "/api/telemetry", DEV, {"light_on": True, "lux": 0.5, "temp_c": 20})
+        evs = self.events(type="anomaly.light_dark", limit=5)
+        self.assertTrue(evs, "灯开着但很暗应记一条 anomaly.light_dark")
+        self.assertEqual(evs[0]["source"], "server")
+        tl = self.call("GET", "/api/public/timeline?since=0")[1]
+        self.assertTrue(any(m["type"].startswith("anomaly.") for m in tl["markers"]))
+
+
 class BackfillAndGapTest(Base):
     def test_batch_backfill_keeps_sample_time_and_latest_stays_latest(self):
         self.call("POST", "/api/telemetry", DEV, {"temp_c": 25.0, "uptime_s": 1000})
