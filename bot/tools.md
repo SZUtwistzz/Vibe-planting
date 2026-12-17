@@ -4,7 +4,7 @@ bot 只通过一个工具和系统打交道：`bot/vibe.py`。它是对 relay �
 另外加了格式校验和重复命令拦截。工具只拦**格式错误**和**重复下发**，浇多少水由 bot 决定（参考值超了只提醒）。只用 Python 3 标准库。
 
 > 本文件同时是**固件的接口契约**：下面"计划格式"和"命令格式"一节，正式固件必须按它实现。
-> 正式固件是 `firmware/vibe_main`（v0.1：已实现命令和遥测，**计划还没执行**）。`firmware/link_test` 只模拟执行 water / light。
+> 正式固件是 `firmware/vibe_main`。v0.2 起**执行计划**（存在设备 flash 里，掉线也照常执行），遥测掉线时缓存到 flash、恢复后补传。`firmware/link_test` 只模拟执行 water / light。
 
 ## 安装（在 Grok 的云电脑上，一次性）
 ```bash
@@ -85,7 +85,7 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 ## 遥测字段
 `link_test` 只报：`fw, uptime_s, rssi, heap, psram_free, cam_ok, sim_light, ok, fail`。
 
-正式固件 `vibe_main` 的字段如下（传感器读不到时该字段不出现；`soil*_pct` 和 `plan_version` **【待实现】**，v0.1 用 `plan_exec: false` 表示不执行计划）：
+正式固件 `vibe_main` 的字段如下（传感器读不到时该字段不出现；`soil*_pct` **【待实现】**，要等标定）：
 
 | 字段 | 含义 |
 |---|---|
@@ -95,7 +95,18 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 | `lux` | BH1750 光照 |
 | `light_on` | 灯当前是否开着 |
 | `pump_today_ms` | 今天水泵已累计运行的毫秒数（对照每日硬上限） |
-| `plan_version` | 设备正在执行的计划版本 |
+| `plan_version` | 设备正在执行的计划版本（和 `plan-get` 的版本不同 = 设备还没拉到新计划） |
+| `plan_exec` | v0.2 起为 `true`：设备按计划开关灯、定时浇水 |
+| `light_mode` | `plan` 按计划；`override` 正在执行临时 `light` 命令，到期回到计划 |
+| `time_ok` | 设备时钟是否已对准（没对准时不执行定时浇水，灯保持关） |
+| `cap_run_ms`, `cap_day_ms`, `flow_ml_s`, `flow_calibrated` | 固件硬上限（单次、每日）和换算流量；`flow_calibrated: false` 表示流量是假设值 |
+| `buf_rows` | 设备 flash 里还没补传的遥测条数（掉线后才会大于 0） |
+| `boot_count` | 累计开机次数 |
 | `rssi`, `uptime_s` | WiFi 信号、开机秒数（`uptime_s` 变小 = 设备重启过） |
 
+掉线期间补传上来的遥测带 `buffered: true`，时间以设备采样时刻为准。
+
 字段缺失时 bot 不要猜，在日志里写明"缺 X，基于 Y 判断"。
+
+## 网页控制台（v0.3 relay）
+`http://<服务器>:8000/dash/` 是公开只读的任务控制台：孪生、数据、照片、日志（含你写的每条 `log`）。人类在控制台解锁后下发的命令在 `state.recent_commands` 里 `command.source` 为 `human`，`reason` 以"人类干预（控制台）"开头，你可以照常把它当作已发生的事实来考虑。

@@ -38,7 +38,7 @@ class RelayProc:
         e = dict(os.environ, RELAY_PORT=str(self.port), RELAY_DATA_DIR=str(data_dir),
                  RELAY_DEVICE_TOKEN=DEV, RELAY_BOT_TOKEN=BOT,
                  DASH_ADMIN_PASSWORD_HASH=relay_mod.hash_password(PASSWORD, iterations=1000),
-                 RELAY_HOUSEKEEPING_S="0.3", RELAY_STALE_S="2",
+                 RELAY_HOUSEKEEPING_S="0.3", RELAY_STALE_S="2", RELAY_T0="2026-01-01T00:00:00+08:00",
                  RELAY_WEB_DIST=str(web_dist or (Path(data_dir) / "no-dist")))
         e.update({k: str(v) for k, v in env.items()})
         self.p = subprocess.Popen([sys.executable, str(RELAY_DIR / "relay.py")], env=e,

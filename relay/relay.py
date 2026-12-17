@@ -985,7 +985,7 @@ class Handler(BaseHTTPRequestHandler):
             i = ex("INSERT INTO logs(ts, ts_ms, body) VALUES(?, ?, ?)", (ms_to_iso(ts), ts, json.dumps(obj)))
             kind = str(obj.get("kind") or "note")
             EVENTS.emit("bot", "warn" if kind == "alert" else "info", f"bot.{re.sub(r'[^a-z]', '', kind)[:16] or 'note'}",
-                        obj.get("summary") or kind, {**obj, "log_id": i}, ts)
+                        obj.get("summary") or obj.get("text") or obj.get("message") or kind, {**obj, "log_id": i}, ts)
             return self.send_json(200, {"ok": True, "id": i})
         if p == "/api/admin/login":
             return self.admin_login()
@@ -1091,7 +1091,7 @@ def insert_command(obj, source):
     ts = now_ms()
     i = ex("INSERT INTO commands(ts, ts_ms, body, source) VALUES(?, ?, ?, ?)", (ms_to_iso(ts), ts, json.dumps(obj), source))
     params = {k: v for k, v in obj.items() if k not in ("action", "source", "reason")}
-    label = " ".join(f"{k}={v}" for k, v in params.items())
+    label = " ".join(f"{k}={json.dumps(v, ensure_ascii=False)}" for k, v in params.items())
     EVENTS.emit(source, "warn" if source == "human" else "info", f"{source}.command",
                 f"{'人类干预' if source == 'human' else 'bot'} 下发 #{i} {obj.get('action')} {label}".strip(),
                 {"id": i, "action": obj.get("action"), "params": params, "reason": obj.get("reason")}, ts)
@@ -1202,7 +1202,8 @@ def public_state():
     ph = q("SELECT ts_ms, name, bytes FROM photos ORDER BY id DESC LIMIT 1", one=True)
     cmds = q("SELECT * FROM commands ORDER BY id DESC LIMIT 12")
     plan = latest_plan()
-    humans = q("SELECT COUNT(*) AS n FROM commands WHERE source='human'", one=True)["n"]
+    # 只数 T0 之后的人工命令（T0 前的测试不算干预）
+    humans = q("SELECT COUNT(*) AS n FROM commands WHERE source='human' AND ts_ms >= ?", (iso_ms(T0),), one=True)["n"]
     last_rx = TEL.last_rx_ms
     age = (now_ms() - last_rx) / 1000 if last_rx else None
     caps = device_caps(TEL.last_body)
