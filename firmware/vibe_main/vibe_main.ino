@@ -1,7 +1,7 @@
 // 正式主固件：真实传感器 + 拍照 + 补光灯 + 水泵 <-> relay
 // 接口契约见 bot/tools.md。引脚和安全上限来自 firmware/smoke_test/config.h（唯一真源），不在这里复制：
 //   PlatformIO：build_flags 加 -I ../smoke_test
-//   Arduino IDE：把 ../smoke_test/config.h 复制到本目录（别提交）
+//   Arduino IDE：把 ../smoke_test/config.h 和 cam_tune.h 复制到本目录（别提交）
 // 依赖：Adafruit SHT31 Library、BH1750（claws）、Adafruit ADS1X15、ArduinoJson 7
 //
 // v0.2（ADR-0005）：
@@ -26,6 +26,7 @@
 #include <ArduinoJson.h>
 #include <vector>
 #include "config.h"
+#include "cam_tune.h"
 #include "secrets.h"
 
 static const char* FW_VERSION = "vibe_main-0.2";
@@ -54,7 +55,7 @@ static uint32_t pumpDay = 0;       // yyyymmdd（北京时间），0 = 还没对
 static uint32_t okCount = 0, failCount = 0, httpFailStreak = 0;
 static uint32_t lastTel = 0, lastCmd = 0, lastPhoto = 0, lastWifiTry = 0, lastBackfillTry = 0, backfillWaitMs = 2000;
 static String lastPhotoUrl;
-static int camQuality = CAM_JPEG_QUALITY;
+static int camQuality = CAM_PHOTO_QUALITY;
 static bool timeSynced = false;
 
 // ---------- 时间 ----------
@@ -416,10 +417,10 @@ static bool initCamera() {
   c.pin_pwdn = CAM_PIN_PWDN; c.pin_reset = CAM_PIN_RESET;
   c.xclk_freq_hz = CAM_XCLK_FREQ_HZ;
   c.pixel_format = PIXFORMAT_JPEG;
-  c.frame_size = CAM_FRAME_SIZE;
-  c.jpeg_quality = CAM_JPEG_QUALITY;
+  c.frame_size = CAM_PHOTO_SIZE;
+  c.jpeg_quality = CAM_PHOTO_QUALITY;
   c.fb_count = 1;
-  c.fb_location = CAMERA_FB_IN_DRAM;   // 避免 WiFi 与 PSRAM 争总线产生横条纹
+  c.fb_location = CAMERA_FB_IN_PSRAM;  // 1600x1200 内部 DRAM 放不下。单缓冲：拍完即停，不会一直占 PSRAM 总线
   c.grab_mode = CAMERA_GRAB_WHEN_EMPTY;
   esp_err_t err = esp_camera_init(&c);
   if (err != ESP_OK) { Serial.printf("[cam] init FAILED 0x%x\n", err); return false; }
@@ -536,17 +537,30 @@ static void sendTelemetry() {
   if (pv && pv != plan.version && pv != rejectedPlanVersion) fetchPlan();
 }
 
+// 实测：关灯很暗时传来过只有上面一小截的照片，文件末尾没有 JPEG 结束标记 FF D9
+static bool jpegComplete(const camera_fb_t* fb) {
+  for (size_t i = fb->len; i >= 2 && fb->len - i < 64; i--)
+    if (fb->buf[i - 2] == 0xFF && fb->buf[i - 1] == 0xD9) return true;
+  return false;
+}
+
 // 画面噪点多时 JPEG 会超过帧缓冲（cam_hal: FB-OVF），一直拿不到图。失败就降一档画质重试。
 static camera_fb_t* captureFresh() {
-  static const int steps[] = {CAM_JPEG_QUALITY, 16, 25, 40};
+  static const int steps[] = {CAM_PHOTO_QUALITY, 16, 25, 40};
   sensor_t* sen = esp_camera_sensor_get();
   for (int q : steps) {
     camQuality = q;
     if (sen) sen->set_quality(sen, q);
     // 单缓冲里可能是上次抓拍后留下的旧帧，先丢掉再拍
     camera_fb_t* fb = esp_camera_fb_get();
-    if (fb) { esp_camera_fb_return(fb); fb = esp_camera_fb_get(); }
-    if (fb) return fb;
+    if (fb) esp_camera_fb_return(fb);
+    for (int i = 0; i < 3; i++) {
+      fb = esp_camera_fb_get();
+      if (!fb) break;
+      if (jpegComplete(fb)) return fb;
+      Serial.printf("[cam] q=%d 图不完整（%u bytes），重拍\n", q, fb->len);
+      esp_camera_fb_return(fb);
+    }
     Serial.printf("[cam] q=%d 没拿到图\n", q);
   }
   return nullptr;
@@ -725,7 +739,7 @@ void setup() {
   bhOk = lightMeter.begin(BH1750::CONTINUOUS_HIGH_RES_MODE);
   ads.setGain(GAIN_ONE);
   adsOk = ads.begin(ADS1115_ADDR);
-  camOk = initCamera();
+  camOk = startCameraClean(initCamera);
   Serial.printf("[init] SHT31=%d BH1750=%d ADS1115=%d CAM=%d pump_today=%lu ms\n",
                 shtOk, bhOk, adsOk, camOk, (unsigned long)pumpTodayMs);
 
