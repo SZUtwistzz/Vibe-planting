@@ -105,18 +105,20 @@ function Shelf({ m }: { m: Mats }) {
 }
 
 // ---------- 育苗盒 + 椰糠 + 苗（苗只是示意） ----------
-function Sprouts({ kind, cellW, cellD, cols, rows, y }: { kind: 'pea' | 'radish'; cellW: number; cellD: number; cols: number; rows: number; y: number }) {
+/** 一排（3 格）苗；row 0 = 后排（靠墙），row 1 = 前排 */
+function Sprouts({ kind, row, seed, cellW, cellD, cols, rows, y }: { kind: 'pea' | 'radish'; row: number; seed: number; cellW: number; cellD: number; cols: number; rows: number; y: number }) {
   const m = getMaterials(true)
   const stems = useRef<THREE.InstancedMesh>(null)
   const leaves = useRef<THREE.InstancedMesh>(null)
   const per = RIG.sprout.perCell
-  const count = cols * rows * per
+  const count = cols * per
   useLayoutEffect(() => {
-    let s = kind === 'pea' ? 11 : 23
+    let s = seed
     const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647)
     const o = new THREE.Object3D()
     let k = 0
-    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) for (let i = 0; i < per; i++) {
+    const r = row
+    for (let c = 0; c < cols; c++) for (let i = 0; i < per; i++) {
       const x = (c - (cols - 1) / 2) * cellW + (rnd() - 0.5) * cellW * 0.7
       const z = (r - (rows - 1) / 2) * cellD + (rnd() - 0.5) * cellD * 0.7
       const h = RIG.sprout.height * (kind === 'pea' ? 1 : 0.72) * (0.7 + rnd() * 0.5)
@@ -139,7 +141,7 @@ function Sprouts({ kind, cellW, cellD, cols, rows, y }: { kind: 'pea' | 'radish'
     }
     stems.current!.instanceMatrix.needsUpdate = true
     leaves.current!.instanceMatrix.needsUpdate = true
-  }, [kind, cellW, cellD, cols, rows, y, per])
+  }, [kind, row, seed, cellW, cellD, cols, rows, y, per])
   return (
     <group>
       <instancedMesh ref={stems} args={[undefined, undefined, count]} material={kind === 'pea' ? m.stemPea : m.stemRadish} castShadow>
@@ -179,7 +181,8 @@ function Tray({ side, wet, m }: { side: 'L' | 'R'; wet: number; m: Mats }) {
             <Lit />
           </mesh>
         </group>
-        <Sprouts kind={side === 'L' ? 'pea' : 'radish'} cellW={cw} cellD={cd} cols={cells.cols} rows={cells.rows} y={soilTop} />
+        <Sprouts kind={RIG.planting.backRow} row={0} seed={side === 'L' ? 11 : 37} cellW={cw} cellD={cd} cols={cells.cols} rows={cells.rows} y={soilTop} />
+        <Sprouts kind={RIG.planting.frontRow} row={1} seed={side === 'L' ? 23 : 53} cellW={cw} cellD={cd} cols={cells.cols} rows={cells.rows} y={soilTop} />
       </Part>
       {/* 土壤探头：前排中间格 */}
       <Part id={side === 'L' ? 'soilL' : 'soilR'} anchor={[0, soilTop + 60, cd / 2]}>

@@ -153,6 +153,21 @@ class PublicApiTest(Base):
         self.assertGreater(small["bucket_ms"], 0)
 
 
+class IncompleteBodyTest(Base):
+    def test_half_uploaded_photo_is_rejected_and_not_stored(self):
+        port = int(self.base.rsplit(":", 1)[1])
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as sk:
+            sk.sendall((f"POST /api/photo HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {DEV}\r\n"
+                        "Content-Type: image/jpeg\r\nContent-Length: 5000\r\n\r\n").encode() + b"\xff\xd8" + b"x" * 1000)
+            sk.shutdown(socket.SHUT_WR)   # 模拟热点断线：只传了一部分
+            resp = b""
+            while chunk := sk.recv(4096):
+                resp += chunk
+        self.assertIn(b" 400 ", resp.split(b"\r\n", 1)[0])
+        self.assertIn(b"incomplete body", resp)
+        self.assertEqual(self.call("GET", "/api/public/photos")[1]["photos"], [])
+
+
 class EventsTest(Base):
     def test_request_log_and_filters(self):
         self.call("GET", "/api/plan", BOT)

@@ -14,7 +14,7 @@ export const RIG = {
   },
   /** 接水托盘（中层，盘下） */
   leakTray: { w: 420, d: 270, h: 22 },
-  /** 两个育苗盒：白色底盘 + 6 格苗盘（2×3）。左 = 豌豆苗（方案一滴灌），右 = 萝卜苗（方案二底部浸灌） */
+  /** 两个育苗盒：白色底盘 + 6 格苗盘（2 排 × 3 格）。左盘方案一滴灌，右盘方案二底部浸灌。两盘都混种，见 planting */
   tray: {
     base: { w: 190, d: 140, h: 45 },   // 白色底盘
     cells: { cols: 3, rows: 2, w: 176, d: 126, h: 50, lift: 14 },   // 苗盘，抬高 lift（格底高于溢流口）
@@ -23,6 +23,9 @@ export const RIG = {
     z: 10,
     overflowHeight: 10,                // 底盘溢流口高度
   },
+  /** 种法（12-17 相机确认）：两盘都混种，靠墙的后排种萝卜、前排种豌豆；两支土壤探头都插在豌豆排中间那格。
+   *  相机画面旋转了 90°，照片里的"左列"就是这里的后排。 */
+  planting: { backRow: 'radish', frontRow: 'pea' } as { backRow: 'pea' | 'radish'; frontRow: 'pea' | 'radish' },
   sprout: {
     perCell: 9,
     height: 55,                        // 仅示意，真实长势看相机照片
@@ -90,6 +93,7 @@ export const CAMERA_PRESETS = {
   overview: { label: '全景', key: '1', pos: [1180, 1150, 1650] as V3, target: [0, 410, 0] as V3 },
   front: { label: '正面', key: '2', pos: [0, 560, 2050] as V3, target: [0, 420, 0] as V3 },
   water: { label: '水路', key: '3', pos: [-1350, 760, 820] as V3, target: [-90, 330, -60] as V3 },
-  top: { label: '俯视', key: '4', pos: [0, 2250, 260] as V3, target: [0, 420, 0] as V3 },
+  // 俯视从前上方斜看，避开上层板挡住苗盘
+  top: { label: '俯视', key: '4', pos: [0, 1650, 980] as V3, target: [0, 430, 0] as V3 },
 } as const
 export type PresetId = keyof typeof CAMERA_PRESETS
