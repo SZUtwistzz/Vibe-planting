@@ -242,13 +242,14 @@ def cmd_command(a):
 
 
 def cmd_water(a):
-    if a.ml <= 0:
-        die("ml 必须是正数", 2)
-    if a.ml > SOFT_WARN_ML_PER_EVENT:
+    if (a.seconds if a.ml is None else a.ml) <= 0:
+        die("seconds / ml 必须是正数", 2)
+    if a.ml and a.ml > SOFT_WARN_ML_PER_EVENT:
         print(json.dumps({"warning": f"{a.ml} ml 超过 {SOFT_WARN_ML_PER_EVENT} ml 参考值（未实测），照常下发；固件硬上限仍会截断"}, ensure_ascii=False), file=sys.stderr)
     if not a.reason:
         die("需要 --reason", 2)
-    send_command({"action": "water", "ml": a.ml, "reason": a.reason}, a.wait)
+    amount = {"seconds": a.seconds} if a.ml is None else {"ml": a.ml}
+    send_command({"action": "water", **amount, "reason": a.reason}, a.wait)
 
 
 def cmd_light(a):
@@ -310,7 +311,9 @@ def main():
     p.set_defaults(f=cmd_plan_set)
 
     p = sp.add_parser("water", help="立即浇水（两盆共用一个水泵）")
-    p.add_argument("--ml", type=float, required=True)
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--seconds", type=float, help="水泵运行几秒，由 bot 决定，超过固件硬上限会被截断")
+    g.add_argument("--ml", type=float, help="按估算流量换算成秒数")
     p.add_argument("--reason", required=True)
     p.add_argument("--wait", type=int, default=90, help="等 ack 的秒数")
     p.set_defaults(f=cmd_water)

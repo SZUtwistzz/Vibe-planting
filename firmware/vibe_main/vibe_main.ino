@@ -219,9 +219,11 @@ static void execute(JsonObject cmd, JsonDocument& ack) {
     ack["ok"] = true;
     ack["detail"] = on ? String("light on for ") + m + " min" : String("light off");
   } else if (!strcmp(action, "water")) {
-    float ml = cmd["ml"] | 0.0f;
-    if (!(ml > 0)) { ack["detail"] = "water: 'ml' must be > 0"; return; }
-    uint32_t want = (uint32_t)min(ml / PUMP_ML_PER_S_ASSUMED * 1000.0f, 3600000.0f);
+    // seconds：bot 直接指定抽几秒；ml：按流量换算。两个都给时用 seconds
+    float sec = cmd["seconds"] | 0.0f;
+    if (!(sec > 0)) sec = (cmd["ml"] | 0.0f) / PUMP_ML_PER_S_ASSUMED;
+    if (!(sec > 0)) { ack["detail"] = "water: 'seconds' or 'ml' must be > 0"; return; }
+    uint32_t want = (uint32_t)min(sec * 1000.0f, 3600000.0f);
     uint32_t ran = runPump(want);
     ack["ok"] = ran > 0;
     ack["requested_ms"] = want;

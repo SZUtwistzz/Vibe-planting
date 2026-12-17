@@ -45,7 +45,7 @@ static bool keyPressed() {
 
 void setup() {
   pinMode(PIN_PUMP_MOS, OUTPUT);  digitalWrite(PIN_PUMP_MOS, LOW);
-  pinMode(PIN_LIGHT_MOS, OUTPUT); digitalWrite(PIN_LIGHT_MOS, LOW);
+  pinMode(PIN_LIGHT_MOS, OUTPUT); digitalWrite(PIN_LIGHT_MOS, HIGH);  // 测试时灯常亮，方便看水
   pinMode(PIN_BOOT_KEY, INPUT_PULLUP);
   Serial.begin(115200);
   delay(500);
