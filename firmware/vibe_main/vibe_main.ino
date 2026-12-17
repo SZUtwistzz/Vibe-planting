@@ -205,13 +205,22 @@ static bool backfillOnce() {
 
 // ---------- 计划 ----------
 
+static uint32_t mlToMs(float ml) { return (uint32_t)min(ml / PUMP_ML_PER_S_ASSUMED * 1000.0f, 3600000.0f); }
+// water 命令 / 计划条目的运行时长：优先 seconds，其次 ml；都没有返回 0
+static uint32_t cmdWaterMs(JsonVariantConst v) {
+  float sec = v["seconds"] | 0.0f;
+  if (sec > 0) return (uint32_t)min(sec * 1000.0f, 3600000.0f);
+  float ml = v["ml"] | 0.0f;
+  return ml > 0 ? mlToMs(ml) : 0;
+}
+
 struct Plan {
   uint32_t version = 0;
   bool valid = false;
   uint8_t nLight = 0, nWater = 0;
   uint16_t lightStart[8], lightEnd[8];   // 一天中的分钟数（北京时间）
   uint16_t waterAt[12];
-  float waterMl[12];
+  uint32_t waterMs[12];                 // 每条计划浇水的泵运行时长（seconds 或 ml 换算后）
 };
 static Plan plan;
 static uint32_t rejectedPlanVersion = 0;
@@ -240,9 +249,11 @@ static bool parsePlan(JsonVariantConst p, uint32_t version, Plan& out, String& e
   for (JsonObjectConst w : p["water"].as<JsonArrayConst>()) {
     if (np.nWater >= 12) { err = "too many water entries"; return false; }
     int at = parseHHMM(w["at"] | "");
-    float ml = w["ml"] | 0.0f;
-    if (at < 0 || !(ml > 0) || ml > 2000) { err = "bad water entry"; return false; }
-    np.waterAt[np.nWater] = at; np.waterMl[np.nWater] = ml; np.nWater++;
+    float sec = w["seconds"] | 0.0f, ml = w["ml"] | 0.0f;
+    if (at < 0 || sec < 0 || sec > 600 || ml < 0 || ml > 2000 || !(sec > 0 || ml > 0)) { err = "bad water entry"; return false; }
+    np.waterAt[np.nWater] = at;
+    np.waterMs[np.nWater] = sec > 0 ? (uint32_t)(sec * 1000.0f) : mlToMs(ml);   // 超过硬上限的部分 runPump 会截断
+    np.nWater++;
   }
   np.valid = true;
   out = np;
@@ -375,7 +386,6 @@ static uint32_t runPump(uint32_t ms) {
   return ms;
 }
 
-static uint32_t mlToMs(float ml) { return (uint32_t)min(ml / PUMP_ML_PER_S_ASSUMED * 1000.0f, 3600000.0f); }
 static float msToMl(uint32_t ms) { return roundf(ms / 100.0f * PUMP_ML_PER_S_ASSUMED) / 10; }
 
 static void tickPlanWater() {
@@ -390,7 +400,7 @@ static void tickPlanWater() {
     if (nowMin < plan.waterAt[i] || nowMin >= plan.waterAt[i] + WATER_GRACE_MIN) continue;
     waterFiredMask |= (1 << i);
     prefs.putUShort("wfm", waterFiredMask);   // 先记再浇：中途重启不会重复浇
-    uint32_t want = mlToMs(plan.waterMl[i]);
+    uint32_t want = plan.waterMs[i];
     uint32_t ran = runPump(want);
     char at[6];
     snprintf(at, sizeof at, "%02u:%02u", plan.waterAt[i] / 60, plan.waterAt[i] % 60);
@@ -602,9 +612,9 @@ static void execute(JsonObject cmd, JsonDocument& ack) {
     ack["ok"] = true;
     ack["detail"] = String(on ? "light on" : "light off") + " for " + m + " min, then back to plan";
   } else if (!strcmp(action, "water")) {
-    float ml = cmd["ml"] | 0.0f;
-    if (!(ml > 0)) { ack["detail"] = "water: 'ml' must be > 0"; return; }
-    uint32_t want = mlToMs(ml);
+    // seconds：bot 直接指定抽几秒（ADR-0007）；ml：按假设流量换算。两个都给时用 seconds
+    uint32_t want = cmdWaterMs(cmd);
+    if (!want) { ack["detail"] = "water: 'seconds' or 'ml' must be > 0"; return; }
     uint32_t ran = runPump(want);
     ack["ok"] = ran > 0;
     ack["requested_ms"] = want;

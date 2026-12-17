@@ -37,7 +37,7 @@
 | bot | `GET /api/state` | 最新遥测 + 最新照片 URL + 计划 + 最近 10 条命令及结果 |
 | bot | `GET /api/telemetry?limit=N`、`GET /api/photos`、`GET /api/photos/<name>\|latest`、`GET /api/log` | 历史数据 |
 | bot | `PUT /api/plan` | 写新计划，版本号自动 +1 |
-| bot | `POST /api/command` | 下发即时指令，如 `{"action":"water","ml":20}`，必须有 `action` |
+| bot | `POST /api/command` | 下发即时指令，如 `{"action":"water","seconds":10}`（ADR-0007；`ml` 也兼容），必须有 `action` |
 | bot | `POST /api/log` | 写决策理由（同时写进事件表 `bot.<kind>`） |
 | 任何人 | `GET /api/public/state` | 控制台用的一次看全：设备在线、遥测、照片、计划、今日浇水、固件上限、人类干预次数（只读白名单字段） |
 | 任何人 | `GET /api/public/telemetry?since=&until=&points=` | 按时间段降采样的列式遥测 |

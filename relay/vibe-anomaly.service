@@ -1,0 +1,15 @@
+[Unit]
+Description=Vibe planting anomaly watcher
+After=network-online.target vibe-relay.service
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/vibe-relay
+EnvironmentFile=/home/ubuntu/vibe-relay/.env
+ExecStart=/usr/bin/python3 /home/ubuntu/vibe-relay/anomaly_run.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

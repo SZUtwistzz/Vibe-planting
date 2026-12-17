@@ -47,7 +47,7 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 | 子命令 | 用途 |
 |---|---|
 | `plan-set --json '<计划>' [--dry-run]` 或 `--file plan.json` | 写入新计划（版本号自动 +1）。先校验；`--dry-run` 只校验不写入。设备在下一次上报遥测时拉到新计划 |
-| `water --ml N --reason "..."` | 立即浇水 N ml。**两盆共用一个水泵 + T 三通**，N 是两盆合计 |
+| `water --seconds N --reason "..."` | 立即开泵 N 秒，N 由你决定（最长 30）。**两盆共用一个水泵 + T 三通，会同时浇**。也可以用 `--ml N`，但流量未标定，不推荐 |
 | `light on\|off [--minutes 60] --reason "..."` | 临时开/关灯，`minutes` 到期后回到计划 |
 | `snap [--reason "..."]` | 让设备现在拍一张照片（下发后再用 `photo` 下载） |
 | `log --kind check\|decision\|alert\|note --summary "..." [--observation ..] [--decision ..] [--reason ..]` | 写决策日志 |
@@ -64,21 +64,21 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 {
   "schema": 1,
   "light": [["06:00", "22:00"]],
-  "water": [{"at": "07:30", "ml": 20}, {"at": "17:30", "ml": 15}],
+  "water": [{"at": "07:30", "seconds": 15}, {"at": "17:30", "seconds": 10}],
   "reason": "出苗第 2 天，土壤偏干，上午多浇一点；光照 16 h"
 }
 ```
 - `light`：开灯时段列表，北京时间 `HH:MM`，开始早于结束，不跨零点。设备在时段内开灯，其余时间关灯。
-- `water`：每天定时浇水，`ml` 为两盆合计。
+- `water`：每天定时浇水。每条写 `seconds`（开泵秒数，推荐，ADR-0007）或 `ml`（按未标定流量换算），两盆同时浇。固件 v0.2 起执行。实测参考：每抽 10 秒底盘积水约涨 2–3 mm（facts #19）。
 - `reason`：必填，一句话。
 - 计划每天重复执行，直到被新计划替换。**设备掉线时照常按最近一次计划执行**，所以计划必须在没人看着的时候也安全。
-- 参考值（只提醒、不拦截）：单次 60 ml、每天 400 ml。【假设】流量实测前定的，实测后按 `docs/verified-facts/facts.md` 调整。
-- **固件硬上限**（`firmware/smoke_test/config.h`：单次运行 3 s，每日累计 60 s）bot 无法越过。超出部分固件直接不执行，并在 ack / 遥测里说明。
+- 工具提醒（不拦截）：单条 `seconds` 超过 30、全天合计超过 60 秒时提醒你固件会截断；`ml` 条目单次 60 ml、每天 400 ml 参考值【假设】。
+- **固件硬上限**（`firmware/smoke_test/config.h`：单次运行 30 s，每日累计 60 s）bot 无法越过。超出部分固件直接不执行，并在 ack / 遥测里说明。
 
 ## 命令格式（`POST /api/command`，由工具生成）
 | action | 字段 | 设备行为（正式固件需实现） |
 |---|---|---|
-| `water` | `ml`、`reason` | 按实测流量换算成泵运行时间，受硬上限截断；ack 带 `requested_ms`、`ran_ms`、`est_ml`、`pump_today_ms`。流量实测前按 `config.h` 的 `PUMP_ML_PER_S_ASSUMED` 换算，`flow_calibrated: false` |
+| `water` | `seconds` 或 `ml`、`reason` | `seconds` 直接作为泵运行时间；`ml` 按实测流量换算，受硬上限截断；ack 带 `requested_ms`、`ran_ms`、`est_ml`、`pump_today_ms`。流量实测前按 `config.h` 的 `PUMP_ML_PER_S_ASSUMED` 换算，`flow_calibrated: false` |
 | `light` | `on`、`minutes`、`reason` | 临时覆盖计划 `minutes` 分钟，到期回到计划 |
 | `photo` | `reason` | 立即拍照并上传；ack 的 `result.photo` 写上传后的路径 `/api/photos/<name>` |
 

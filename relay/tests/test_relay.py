@@ -277,16 +277,19 @@ class AdminTest(Base):
         hdr["Cookie"] = tok
         self.assertEqual(self.call("POST", "/api/admin/command", body={"action": "photo"},
                                    headers={"Cookie": tok})[0], 403)
+        # 按秒数（ADR-0007）：默认单次上限 30 s
+        code, body, _ = self.call("POST", "/api/admin/command", body={"action": "water", "seconds": 31}, headers=hdr)
+        self.assertEqual((code, body["error"], body["max_seconds"]), (400, "over_cap", 30))
+        self.assertEqual(self.call("POST", "/api/admin/command", body={"action": "water", "seconds": True}, headers=hdr)[0], 400)
         code, body, _ = self.call("POST", "/api/admin/command", body={"action": "water", "ml": 999}, headers=hdr)
-        self.assertEqual(code, 400)
-        self.assertEqual(body["error"], "over_cap")
-        self.assertEqual(body["max_ml"], 15.0)
-        code, body, _ = self.call("POST", "/api/admin/command", body={"action": "water", "ml": 10, "reason": "演示"},
+        self.assertEqual((code, body["error"], body["max_ml"]), (400, "over_cap", 150.0))
+        code, body, _ = self.call("POST", "/api/admin/command", body={"action": "water", "seconds": 10, "reason": "演示"},
                                   headers=hdr)
         self.assertEqual(code, 200)
         cid = body["id"]
         nxt = self.call("GET", "/api/command/next", DEV)[1]
         self.assertEqual(nxt["command"]["source"], "human")
+        self.assertEqual(nxt["command"]["seconds"], 10)
         c = self.call("GET", f"/api/public/commands/{cid}")[1]
         self.assertEqual(c["source"], "human")
         self.assertEqual(c["status"], "delivered")

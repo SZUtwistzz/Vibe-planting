@@ -32,9 +32,9 @@ const FIELDS = ['temp_c', 'rh_pct', 'lux', 'soil1_raw', 'soil2_raw', 'rssi', 'li
 type Field = (typeof FIELDS)[number]
 
 const PLAN_DEFS: { atDay: number; atMin: number; plan: PlanBody }[] = [
-  { atDay: 0, atMin: 5, plan: { schema: 1, light: [['07:00', '19:00']], water: [{ at: '07:30', ml: 15 }, { at: '17:30', ml: 15 }], reason: '出苗前，椰糠已浇透；少量多次，光照 12 h' } },
-  { atDay: 2, atMin: 9 * 60 + 12, plan: { schema: 1, light: [['06:00', '22:00']], water: [{ at: '07:30', ml: 15 }, { at: '12:30', ml: 10 }, { at: '17:30', ml: 15 }], reason: '照片里豌豆开始破土，光照延长到 16 h；午后左盘干得快，加一次 10 ml' } },
-  { atDay: 5, atMin: 8 * 60 + 40, plan: { schema: 1, light: [['06:00', '22:00']], water: [{ at: '07:30', ml: 20 }, { at: '11:30', ml: 10 }, { at: '15:00', ml: 10 }, { at: '18:00', ml: 15 }], reason: '苗高约 3 cm，蒸腾变大；早上一次多浇（会被固件 3 s 上限截断，属预期），白天分三次补' } },
+  { atDay: 0, atMin: 5, plan: { schema: 1, light: [['07:00', '19:00']], water: [{ at: '07:30', seconds: 8 }, { at: '17:30', seconds: 8 }], reason: '出苗前，椰糠已浇透；少量多次，光照 12 h' } },
+  { atDay: 2, atMin: 9 * 60 + 12, plan: { schema: 1, light: [['06:00', '22:00']], water: [{ at: '07:30', seconds: 10 }, { at: '12:30', seconds: 6 }, { at: '17:30', seconds: 10 }], reason: '照片里豌豆开始破土，光照延长到 16 h；午后左盘干得快，加一次 6 秒' } },
+  { atDay: 5, atMin: 8 * 60 + 40, plan: { schema: 1, light: [['06:00', '22:00']], water: [{ at: '07:30', seconds: 15 }, { at: '11:30', seconds: 8 }, { at: '15:00', seconds: 8 }, { at: '18:00', seconds: 12 }], reason: '苗高约 3 cm，蒸腾变大；早上一次多抽，白天分三次补，全天 43 秒，在固件每日 60 秒以内' } },
 ]
 
 class Sim {
@@ -69,7 +69,7 @@ class Sim {
     this.rebootAt = d(4, 0, 0)
     this.bootAt = this.t0 - 20 * MIN
     this.ev(this.started, 'server', 'info', 'server.start', 'relay v0.3 启动', { version: '0.3', web_dist: true, admin_configured: true })
-    this.ev(this.bootAt, 'esp', 'info', 'esp.boot', '开机 vibe_main-0.2，复位原因 POWERON', { fw: 'vibe_main-0.2', reset_reason: 'POWERON', boot_count: 1, sht31: true, bh1750: true, ads1115: true, camera: true, littlefs: true, cap_run_ms: 3000, cap_day_ms: 60000 })
+    this.ev(this.bootAt, 'esp', 'info', 'esp.boot', '开机 vibe_main-0.2，复位原因 POWERON', { fw: 'vibe_main-0.2', reset_reason: 'POWERON', boot_count: 1, sht31: true, bh1750: true, ads1115: true, camera: true, littlefs: true, cap_run_ms: 30000, cap_day_ms: 60000 })
     this.ev(this.bootAt + 4000, 'esp', 'info', 'esp.wifi_connected', 'WiFi 已连接，rssi -51', { rssi: -51, channel: 6, attempts: 1, connect_ms: 2480 })
     this.ev(this.bootAt + 6000, 'esp', 'info', 'esp.time_synced', 'NTP 对时完成', { source: 'ntp' })
     this.ev(this.t0, 'bot', 'info', 'bot.note', 'T0：播种完成、水箱加满、系统上电，bot 接管', { kind: 'note', summary: 'T0：播种完成、水箱加满、系统上电，bot 接管', observation: '左盘 10,400 右盘 10,800（刚浇透），18.6 °C 71 %', decision: '写入第一版计划', reason: '从现在起由我决定浇水和补光' })
@@ -95,15 +95,15 @@ class Sim {
     return c
   }
 
-  water(t: number, ml: number, trigger: 'plan' | 'command', by: string, at?: string) {
-    const want = Math.round((ml / 5) * 1000)
+  water(t: number, seconds: number, trigger: 'plan' | 'command', by: string, at?: string) {
+    const want = Math.round(seconds * 1000)
     const left = Math.max(0, 60000 - this.pumpMs)
-    const ran = Math.min(want, 3000, left)
+    const ran = Math.min(want, 30000, left)
     this.pumpMs += ran
     const est = Math.round((ran / 1000) * 5 * 10) / 10
     if (ran > 0) {
-      this.soilL -= (this.soilL - 9600) * (0.32 + 0.1 * (ran / 3000))
-      this.rightInfuse += 1500 * (ran / 3000)
+      this.soilL -= (this.soilL - 9600) * Math.min(0.6, 0.18 + 0.03 * (ran / 1000))
+      this.rightInfuse += 1500 * Math.min(2, ran / 8000)
       this.rhBump = 2.5
       this.ev(t + 3500, 'esp', 'info', 'water.run', trigger === 'plan' ? `计划浇水 ${at}：水泵运行 ${ran} ms（估算 ${est} ml）` : `水泵运行 ${ran} ms（估算 ${est} ml）`,
         { ran_ms: ran, requested_ms: want, est_ml: est, flow_calibrated: false, trigger, by, at, pump_today_ms: this.pumpMs })
@@ -133,7 +133,7 @@ class Sim {
         this.plans.push({ version: v, ts_ms: at, plan: p.plan })
         this.ev(at, 'bot', 'info', 'plan.put', `bot 写入计划 v${v}：${p.plan.reason}`, { version: v, plan: p.plan })
         this.ev(at + 31000, 'esp', 'info', 'plan.applied', `设备开始执行计划 v${v}（灯 ${p.plan.light?.length ?? 0} 段，浇水 ${p.plan.water?.length ?? 0} 次/天）`, { version: v, light_windows: p.plan.light?.length, water_entries: p.plan.water?.length })
-        this.ev(at - 40000, 'bot', 'info', 'bot.decision', `改计划 v${v}`, { kind: 'decision', summary: `改计划 v${v}`, observation: `左盘 ${fmt(this.soilL)} 右盘 ${fmt(this.soilR)}，${(17 + this.dayTempOffset).toFixed(1)} °C`, decision: `写入计划 v${v}：灯 ${p.plan.light?.map((w) => w.join('–')).join('、')}；浇水 ${p.plan.water?.map((w) => `${w.at} ${w.ml} ml`).join('、')}`, reason: p.plan.reason })
+        this.ev(at - 40000, 'bot', 'info', 'bot.decision', `改计划 v${v}`, { kind: 'decision', summary: `改计划 v${v}`, observation: `左盘 ${fmt(this.soilL)} 右盘 ${fmt(this.soilR)}，${(17 + this.dayTempOffset).toFixed(1)} °C`, decision: `写入计划 v${v}：灯 ${p.plan.light?.map((w) => w.join('–')).join('、')}；浇水 ${p.plan.water?.map((w) => `${w.at} ${w.seconds != null ? `${w.seconds} 秒` : `${w.ml} ml`}`).join('、')}`, reason: p.plan.reason })
       } else break
     }
     // 重启（第 4 天 0 点切到充电宝时掉电）
@@ -160,7 +160,7 @@ class Sim {
       const key = `${ds}-${w.at}-${this.planIdx}`
       if (!this.waterFired.has(key) && m >= hhmm(w.at) && m < hhmm(w.at) + 15) {
         this.waterFired.add(key)
-        this.water(t, w.ml, 'plan', 'plan', w.at)
+        this.water(t, w.seconds ?? (w.ml ?? 0) / 5, 'plan', 'plan', w.at)
       }
     }
     // 环境
@@ -179,12 +179,12 @@ class Sim {
     this.soilR = Math.max(9700, this.soilR)
     // bot 立即浇水：左盘太干时
     if (this.soilL > 17200 && m % 30 === 0 && h > 7 && h < 20) {
-      const ml = 12
-      const want = Math.round((ml / 5) * 1000)
-      const ran = Math.min(want, 3000, Math.max(0, 60000 - this.pumpMs))
-      this.addCommand(t, 'bot', 'water', { ml }, `左盘原始值 ${fmt(this.soilL)} 超过"该浇了"参考线`, { ok: ran > 0, requested_ms: want, ran_ms: ran, est_ml: (ran / 1000) * 5, flow_calibrated: false, pump_today_ms: this.pumpMs + ran, detail: ran < want ? 'pump ran, truncated by firmware cap' : 'pump ran' })
-      this.water(t + 9000, ml, 'command', 'bot')
-      this.ev(t - 20000, 'bot', 'info', 'bot.decision', `左盘偏干，立即浇 ${ml} ml`, { kind: 'decision', summary: `左盘偏干，立即浇 ${ml} ml`, observation: `左盘 ${fmt(this.soilL)}（30 min 前 ${fmt(this.soilL - 400)}），右盘 ${fmt(this.soilR)}，${temp.toFixed(1)} °C`, decision: `water --ml ${ml}`, reason: '左盘滴灌干得比右盘快；两盘共用水泵，右盘有溢流不会涝，按左盘需要补水' })
+      const sec = 6
+      const want = sec * 1000
+      const ran = Math.min(want, 30000, Math.max(0, 60000 - this.pumpMs))
+      this.addCommand(t, 'bot', 'water', { seconds: sec }, `左盘原始值 ${fmt(this.soilL)} 超过"该浇了"参考线`, { ok: ran > 0, requested_ms: want, ran_ms: ran, est_ml: (ran / 1000) * 5, flow_calibrated: false, pump_today_ms: this.pumpMs + ran, detail: ran < want ? 'pump ran, truncated by firmware cap' : 'pump ran' })
+      this.water(t + 9000, sec, 'command', 'bot')
+      this.ev(t - 20000, 'bot', 'info', 'bot.decision', `左盘偏干，立即抽水 ${sec} 秒`, { kind: 'decision', summary: `左盘偏干，立即抽水 ${sec} 秒`, observation: `左盘 ${fmt(this.soilL)}（30 min 前 ${fmt(this.soilL - 400)}），右盘 ${fmt(this.soilR)}，${temp.toFixed(1)} °C`, decision: `water --seconds ${sec}`, reason: '左盘滴灌干得比右盘快；两盘共用水泵，右盘有溢流不会涝，按左盘需要补水' })
     }
     const offline = this.isOffline(t)
     const inOutage = h < 6
@@ -347,7 +347,7 @@ export const mockApi: Api = {
       photo: s.photos[s.photos.length - 1] ?? null,
       plan: lastPlan ? { version: lastPlan.version, ts_ms: lastPlan.ts_ms, plan: lastPlan.plan } : { version: 0, ts_ms: null, plan: null },
       today: { count: today.length, ran_ms: today.reduce((a, e) => a + Number(e.detail?.ran_ms ?? 0), 0), est_ml: Math.round(today.reduce((a, e) => a + Number(e.detail?.est_ml ?? 0), 0) * 10) / 10, day_start_ms: ds },
-      caps: { run_ms: 3000, day_ms: 60000, flow_ml_s: 5, flow_calibrated: false, source: 'device', max_ml_per_run: 15, max_ml_per_day: 300 },
+      caps: { run_ms: 30000, day_ms: 60000, flow_ml_s: 5, flow_calibrated: false, source: 'device', max_ml_per_run: 150, max_ml_per_day: 300 },
       commands: s.commands.slice(-12).reverse(),
       gap: { active: false, since_ms: null },
       human_interventions: s.commands.filter((c) => c.source === 'human').length,
@@ -412,7 +412,7 @@ export const mockApi: Api = {
   },
   async adminCommand(cmd: AdminCommand) {
     if (!session || session.until < Date.now()) throw new ApiError(401, { error: 'locked', message: '控制台未解锁或会话已过期' })
-    if (cmd.action === 'water' && cmd.ml > 15) throw new ApiError(400, { error: 'over_cap', max_ml: 15, message: '超过固件单次上限（约 15 ml）' })
+    if (cmd.action === 'water' && cmd.seconds > 30) throw new ApiError(400, { error: 'over_cap', max_seconds: 30, message: '超过固件单次上限 30 秒' })
     session.until = Date.now() + IDLE
     const s = S()
     const id = ++liveCmdId
@@ -426,7 +426,7 @@ export const mockApi: Api = {
       c.status = 'done'
       c.ack_ts = new Date().toISOString()
       if (cmd.action === 'water') {
-        const r = s.water(Date.now() - 3500, cmd.ml, 'command', 'human')
+        const r = s.water(Date.now() - 3500, cmd.seconds, 'command', 'human')
         c.result = { ok: r.ran > 0, requested_ms: r.want, ran_ms: r.ran, est_ml: r.est, flow_calibrated: false, detail: r.ran < r.want ? 'pump ran, truncated by firmware cap' : 'pump ran' }
       } else if (cmd.action === 'light') {
         c.result = { ok: true, detail: `light ${cmd.on ? 'on' : 'off'} for ${cmd.minutes} min, then back to plan` }

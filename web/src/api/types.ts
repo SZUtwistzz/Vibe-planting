@@ -29,7 +29,8 @@ export interface Telemetry {
 export interface PlanBody {
   schema?: number
   light?: [string, string][]
-  water?: { at: string; ml: number }[]
+  /** 每条浇水：seconds（ADR-0007，推荐）或 ml（按未标定流量换算） */
+  water?: { at: string; seconds?: number; ml?: number }[]
   reason?: string
   [k: string]: unknown
 }
@@ -130,7 +131,7 @@ export interface PlanRow { version: number; ts_ms: number | null; plan: PlanBody
 export interface Session { active: boolean; configured: boolean; expires_in_s: number; idle_timeout_s: number }
 
 export type AdminCommand =
-  | { action: 'water'; ml: number; reason?: string }
+  | { action: 'water'; seconds: number; reason?: string }
   | { action: 'light'; on: boolean; minutes: number; reason?: string }
   | { action: 'photo'; reason?: string }
 

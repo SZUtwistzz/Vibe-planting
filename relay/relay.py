@@ -56,7 +56,7 @@ PHOTO_DIR = DATA_DIR / "photos"
 CST = timezone(timedelta(hours=8))
 
 # 固件没上报上限时的兜底值，必须与 firmware/smoke_test/config.h 一致；界面上会标"未经设备确认"。
-DEFAULT_CAPS = {"run_ms": 3000, "day_ms": 60000, "flow_ml_s": 5.0}
+DEFAULT_CAPS = {"run_ms": 30000, "day_ms": 60000, "flow_ml_s": 5.0}   # 固件 config.h（ADR-0007）
 
 DB_LOCK = threading.Lock()
 STARTED_MS = int(time.time() * 1000)
@@ -1056,13 +1056,23 @@ class Handler(BaseHTTPRequestHandler):
         max_ml = round(caps["run_ms"] / 1000 * caps["flow_ml_s"], 1)
         cmd = {"action": action}
         if action == "water":
-            ml = obj.get("ml")
-            if not isinstance(ml, (int, float)) or ml <= 0:
-                return self.send_json(400, {"error": "ml must be > 0"})
-            if ml > max_ml:
-                return self.send_json(400, {"error": "over_cap", "max_ml": max_ml,
-                                            "message": f"超过固件单次上限（约 {max_ml} ml）"})
-            cmd["ml"] = round(float(ml), 1)
+            # 按秒数下发（ADR-0007）；ml 保留兼容，按未标定流量换算
+            sec, ml = obj.get("seconds"), obj.get("ml")
+            max_s = caps["run_ms"] / 1000
+            if sec is not None:
+                if not isinstance(sec, (int, float)) or isinstance(sec, bool) or sec <= 0:
+                    return self.send_json(400, {"error": "seconds must be > 0"})
+                if sec > max_s:
+                    return self.send_json(400, {"error": "over_cap", "max_seconds": max_s,
+                                                "message": f"超过固件单次上限 {max_s:g} 秒"})
+                cmd["seconds"] = round(float(sec), 1)
+            else:
+                if not isinstance(ml, (int, float)) or isinstance(ml, bool) or ml <= 0:
+                    return self.send_json(400, {"error": "seconds (or ml) must be > 0"})
+                if ml > max_ml:
+                    return self.send_json(400, {"error": "over_cap", "max_ml": max_ml,
+                                                "message": f"超过固件单次上限（约 {max_ml} ml）"})
+                cmd["ml"] = round(float(ml), 1)
         elif action == "light":
             if not isinstance(obj.get("on"), bool):
                 return self.send_json(400, {"error": "on must be true/false"})

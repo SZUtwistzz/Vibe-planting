@@ -1,5 +1,5 @@
 import { SITE } from '../config/site'
-import { cstHours, fmtDateTime } from '../lib/format'
+import { cstHours, fmtDateTime, waterAmount } from '../lib/format'
 import { useLiveState, useNow, usePlans, useSnapshot } from '../lib/data'
 import type { PlanBody } from '../api/types'
 import { PanelHeader, StateBox } from '../components/ui'
@@ -23,7 +23,7 @@ function DayBar({ plan, now }: { plan: PlanBody; now: number }) {
         ))}
         {/* 浇水 */}
         {(plan.water ?? []).map((w, i) => (
-          <div key={i} className="absolute bottom-1 flex -translate-x-1/2 flex-col items-center" style={{ left: pct(toH(w.at)) }} title={`浇水 ${w.at} · ${w.ml} ml`}>
+          <div key={i} className="absolute bottom-1 flex -translate-x-1/2 flex-col items-center" style={{ left: pct(toH(w.at)) }} title={`浇水 ${w.at} · ${waterAmount(w)}`}>
             <svg width="9" height="11" viewBox="0 0 10 12"><path d="M5 0C5 0 0 6 0 8.5A5 5 0 0 0 10 8.5C10 6 5 0 5 0Z" fill="#5cc8f2" /></svg>
           </div>
         ))}
@@ -68,7 +68,7 @@ export function PlanPanel() {
             </div>
             <div>
               <div className="label mb-1">WATER · 浇水（两盘合计）</div>
-              {(body.water ?? []).length ? body.water!.map((w) => <div key={w.at} className="num text-fg">{w.at} <span className="text-water">{w.ml} ml</span></div>) : <div className="text-mute">不定时浇水</div>}
+              {(body.water ?? []).length ? body.water!.map((w) => <div key={w.at} className="num text-fg">{w.at} <span className="text-water">{waterAmount(w)}</span></div>) : <div className="text-mute">不定时浇水</div>}
             </div>
           </div>
           {body.reason && <p className="mx-3.5 border-l-2 border-sprout/40 pl-2.5 text-[12px] leading-relaxed text-dim">{body.reason}</p>}

@@ -63,3 +63,6 @@ export function rssiBars(rssi: number | null | undefined) {
   if (rssi >= -75) return 2
   return 1
 }
+
+/** 计划里一条浇水的量：秒数优先 */
+export const waterAmount = (w: { seconds?: number; ml?: number }) => (w.seconds != null ? `${w.seconds} 秒` : w.ml != null ? `${w.ml} ml` : '—')

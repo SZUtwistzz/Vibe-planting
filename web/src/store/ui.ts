@@ -57,8 +57,8 @@ export const useUi = create<UiState>((set) => ({
   openPhoto: (photoOpen) => set({ photoOpen }),
   setMobileTab: (mobileTab) => set({ mobileTab }),
   setBooted: () => set({ booted: true }),
-  // 水泵最多转 3 s；动画按水从泵走到两盘的时间放大，最短 4.5 s 让人看得清
-  triggerFlow: (ranMs, id) => set({ flow: { start: performance.now(), ms: Math.max(4500, ranMs * 1.6 + 2500), id } }),
+  // 水流动画 = 泵运行时长 + 水走到两盘的约 2.5 s，最短 4.5 s 让人看得清（单次最长 30 s，ADR-0007）
+  triggerFlow: (ranMs, id) => set({ flow: { start: performance.now(), ms: Math.max(4500, ranMs + 2500), id } }),
   focusLog: (logFocusTs) => set({ logFocusTs }),
 }))
 

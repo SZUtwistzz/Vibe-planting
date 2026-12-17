@@ -8,7 +8,7 @@ import { useUi } from '../store/ui'
 import { PanelHeader } from '../components/ui'
 
 function describe(c: AdminCommand) {
-  if (c.action === 'water') return `水泵浇水 ${c.ml} ml（两盘同时，按假设流量换算，受固件上限约束）`
+  if (c.action === 'water') return `水泵抽水 ${c.seconds} 秒（两盘同时浇，受固件单次 / 每日上限约束）`
   if (c.action === 'light') return `灯带${c.on ? '开' : '关'} ${c.minutes} 分钟，之后回到 bot 的计划`
   return '立即拍一张照片'
 }
@@ -131,12 +131,14 @@ export function ControlPanel() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [tracks, setTracks] = useState<{ id: number; label: string }[]>([])
-  const [ml, setMl] = useState(10)
+  const [sec, setSec] = useState(10)
   const [minutes, setMinutes] = useState(30)
   const [left, setLeft] = useState(0)
   const playhead = useUi((s) => s.playhead)
   const active = !!session.data?.active
-  const maxMl = st?.caps.max_ml_per_run ?? 15
+  const maxS = (st?.caps.run_ms ?? 30000) / 1000
+  const flow = st?.caps.flow_ml_s ?? 5
+  const leftS = Math.max(0, ((st?.caps.day_ms ?? 60000) - Number(st?.telemetry?.pump_today_ms ?? 0)) / 1000)
 
   useEffect(() => { if (session.data) setLeft(session.data.expires_in_s) }, [session.data])
   useEffect(() => {
@@ -144,7 +146,7 @@ export function ControlPanel() {
     const id = setInterval(() => setLeft((x) => Math.max(0, x - 1)), 1000)
     return () => clearInterval(id)
   }, [active])
-  useEffect(() => { if (ml > maxMl) setMl(maxMl) }, [maxMl, ml])
+  useEffect(() => { if (sec > maxS) setSec(maxS) }, [maxS, sec])
 
   const send = async () => {
     if (!confirm) return
@@ -192,12 +194,13 @@ export function ControlPanel() {
           <m.div key="open" className="flex flex-col gap-2.5 px-3.5 pb-3.5" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
             {playhead != null && <div className="rounded border border-water/40 px-2 py-1 text-[11px] text-water">正在回放历史；命令仍然会立即下发到真实设备</div>}
             <div className="rounded-lg border border-line bg-ink-2/60 p-3">
-              <div className="mb-2 flex items-baseline justify-between"><span className="label">PUMP · 浇水</span><span className="num text-[11px] text-dim">上限 {maxMl} ml/次{st?.caps.source === 'default' ? '（未经设备确认）' : ''}</span></div>
+              <div className="mb-2 flex items-baseline justify-between"><span className="label">PUMP · 浇水</span><span className="num text-[11px] text-dim">单次 ≤{maxS} 秒 · 今日还剩 {leftS.toFixed(0)} 秒{st?.caps.source === 'default' ? '（未经设备确认）' : ''}</span></div>
               <div className="flex items-center gap-3">
-                <input type="range" min={1} max={maxMl} step={0.5} value={ml} onChange={(e) => setMl(Number(e.target.value))} aria-label="浇水量 ml" className="h-11 flex-1 accent-[#f5b544]" />
-                <span className="num w-14 text-right text-[16px] text-water">{ml} ml</span>
+                <input type="range" min={1} max={maxS} step={1} value={sec} onChange={(e) => setSec(Number(e.target.value))} aria-label="抽水秒数" className="h-11 flex-1 accent-[#f5b544]" />
+                <span className="num w-14 text-right text-[16px] text-water">{sec} 秒</span>
               </div>
-              <button className="btn btn-amber mt-1 w-full" onClick={() => setConfirm({ action: 'water', ml })}>浇水 {ml} ml</button>
+              <button className="btn btn-amber mt-1 w-full" onClick={() => setConfirm({ action: 'water', seconds: sec })}>抽水 {sec} 秒</button>
+              <div className="mt-1 text-[10px] text-mute">≈{Math.round(sec * flow)} ml（流量 {flow} ml/s 是假设，未标定）· 实测每 10 秒底盘涨约 2–3 mm</div>
             </div>
             <div className="rounded-lg border border-line bg-ink-2/60 p-3">
               <div className="mb-2 flex items-baseline justify-between"><span className="label">LIGHT · 灯带</span>

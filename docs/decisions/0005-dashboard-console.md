@@ -20,7 +20,7 @@
    - bot：`/api/log` 的每条决策同步成 `bot.<kind>`，每次读写都有 `http.request`。
    - esp：固件 v0.2 主动上报（开机原因、WiFi 断连、计划应用、浇水、上限触发、补传完成等），relay 也从遥测里推导（重启、灯状态变化、相机掉线）。
    - 调试级事件保留 14 天，之后移到 `archive.db`，主库保持小而快。
-3. **固件 v0.2 执行计划 + 掉线缓存补传**：计划存 NVS，掉线照常执行；遥测写 LittleFS，恢复后经 `POST /api/telemetry/batch` 补传；所有浇水仍经过 `runPump`，单次 3 s、每日 60 s 硬上限不变。
+3. **固件 v0.2 执行计划 + 掉线缓存补传**：计划存 NVS，掉线照常执行；遥测写 LittleFS，恢复后经 `POST /api/telemetry/batch` 补传；计划里的浇水和即时命令一样按 `seconds`（或 `ml`）执行，都经过 `runPump`，硬上限按 ADR-0007（单次 30 s、每日 60 s）。
 4. **前端**：Vite + TypeScript + React + R3F（three.js）+ uPlot。构建产物提交到 `relay/web/dist`，relay 用标准库直接提供（带 MIME、gzip、长缓存）。所有字体和脚本都在本地，不依赖国外 CDN。数据只轮询，不用 SSE/WebSocket（标准库实现简单、断线自愈）。
 5. 旧工作台保留在 `/dash/legacy`，dist 缺失时 `/dash` 自动退回旧版。
 

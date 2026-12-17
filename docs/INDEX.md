@@ -30,6 +30,7 @@
 - [decisions/0004-pump-bench-firmware.md](decisions/0004-pump-bench-firmware.md) —— 扬程测试用单独的台架固件，正式上限不变
 - [decisions/0005-dashboard-console.md](decisions/0005-dashboard-console.md) —— 网页控制台：公开只读 + 二级密码接管、统一事件日志、固件计划执行与补传
 - [decisions/0006-anomaly-wake.md](decisions/0006-anomaly-wake.md) —— 服务器比对异常、webhook 叫醒 bot，与 bot 自己的监控互补
+- [decisions/0007-pump-seconds-and-cap.md](decisions/0007-pump-seconds-and-cap.md) —— bot 直接指定抽几秒，单次上限 3 s 改为 30 s，每日 60 s 不变
 
 ## Logs
 - [logs/README.md](logs/README.md) —— 种植日志规则

@@ -208,6 +208,7 @@ class AnomalyWatcher:
         req = urllib.request.Request(self.url, data=json.dumps(payload, ensure_ascii=False).encode(), method="POST")
         req.add_header("Authorization", "Bearer " + self.key)
         req.add_header("Content-Type", "application/json")
+        req.add_header("User-Agent", "vibe-relay/1.0")   # 默认的 Python-urllib 会被对方网关 403
         try:
             with urllib.request.urlopen(req, timeout=10) as r:
                 return r.status
