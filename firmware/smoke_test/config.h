@@ -39,6 +39,9 @@
 #define CAM_XCLK_FREQ_HZ  8000000
 #define CAM_FRAME_SIZE    FRAMESIZE_SVGA  // 800x600放内部DRAM，兼顾清晰度且无PSRAM总线横条纹
 #define CAM_JPEG_QUALITY  10              // 0-63，越小画质越高
+// 正式照片（vibe_main、cam_stream）：1600x1200 放 PSRAM，画质调校见 cam_tune.h
+#define CAM_PHOTO_SIZE    FRAMESIZE_UXGA
+#define CAM_PHOTO_QUALITY 8
 
 // 安全硬上限（bot 无法越过）
 #define PUMP_MAX_RUN_MS        3000UL  // 单次最长运行

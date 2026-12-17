@@ -60,6 +60,7 @@
 |---|---|---|
 | `firmware/smoke_test/` | 传感器、执行器与摄像头联调测试 | 需装库：`Adafruit SHT31 Library`、`BH1750`（claws）、`RTClib`、`Adafruit ADS1X15`；支持 `i/r/t/p/l/c/w` 及网页调焦（带一键开关补光灯） |
 | `firmware/cam_test/` | `OV2640` 独立测试与网页预览 | 无第三方库；固定 `8 MHz + VGA + DRAM` 防 PSRAM 总线抢占横条纹；支持串口 `c/d/m/s/w` 与网页 `/frame` |
+| `firmware/cam_stream/` | 选机位、调焦的实时预览 | 画面经原生 USB 口直出，不用 WiFi；电脑运行 `python3 scripts/cam_preview.py` 后打开 `http://localhost:8088`。参数与 `vibe_main` 相同（`smoke_test/cam_tune.h`）。水泵一直关，补光灯常亮；用完刷回 `vibe_main` |
 | `firmware/wifi_test/` | 宿舍热点与云端健康检查 | 测试 `:8000/health` 连通性与 RSSI |
 | `firmware/link_test/` | 云端最小端到端链路 | 测试上报遥测、传 JPEG 照片、轮询与 ack 命令（暂不含水泵/灯真实驱动） |
 | `firmware/vibe_main/` | 正式主固件 | 真实传感器遥测、拍照、补光灯和水泵命令；引脚与上限引用 `smoke_test/config.h`；另需 `ArduinoJson 7`。v0.1 还不执行计划 |
