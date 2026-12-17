@@ -3,6 +3,7 @@
 目的：在搭架子之前，逐个确认每个电子件是好的、引脚是对的。每一项通过后，把结果写进 `../verified-facts/facts.md`。
 
 固件：`firmware/smoke_test/`（Arduino IDE 或 PlatformIO 都行）。串口 115200，输入单个字母执行一项测试。
+物理针脚在普中板 `P1/J5/P2` 上的具体位置、170 孔面包板分线方法与模块避坑见 **[02-wiring-and-breadboard.md](02-wiring-and-breadboard.md)**。
 
 ## 0. 准备
 - [ ] 对照**普中 ESP32-S3 N16R8 原理图**核对 `config.h` 的引脚，避开：摄像头占用的脚、GPIO 0/3/45/46（启动配置脚）、19/20（USB）、26–32（flash）、35–37（八线 PSRAM）

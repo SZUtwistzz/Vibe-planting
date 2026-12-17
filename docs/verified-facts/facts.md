@@ -13,6 +13,9 @@
 | 7 | 2026-12-14 | 普中 ESP32-S3-WROOM-1-N16R8 + OV2640（120° 异面 FPC）：Arduino IDE 需开 OPI PSRAM（实测 8192 KB）；异面 FPC 插主板下接座需金手指朝下；PCB 实际数据线为 ESP32S3-EYE 顺序（D1=9、D3=10、D4=12，原理图 PDF 误标为 12/9/10）；与 smoke_test 引脚无冲突（IO1 板载 SD_CS 10K 上拉） | 队友 | 实测串口日志（PID=0x26 VER=0x42、RGB565 38ms 出图）与网页预览（RGB565-BMP / VGA JPEG），配置见 `firmware/cam_test/config.h` |
 | 8 | 2026-12-14 | 最小数据链路跑通：relay v0.1 部署在腾讯云（systemd 开机自启），自己的普中 ESP32-S3 经 Android 热点上报遥测 130–200 ms、传 640×480 JPEG（约 15 KB）300–515 ms（开机首张 2.8 s）；bot 下发的 photo / light 命令 12–22 s 内被执行并 ack；90 s 内 13 次请求 0 失败。烧录 921600 波特率失败，460800 可用 | young / Claude（远程会话） | `relay/e2e_check.py` 11/11 ×2，`firmware/link_test`，[日志](evidence/2026-12-14-link-test-relay-roundtrip.log) |
 | 9 | 2026-12-14 | 宿舍 0:00–6:00 仍断市电，但系统由充电宝持续供电、经手机流量热点联网，所以系统 24 小时不断电不断网（待跨夜实测） | young | young 告知 |
+| 10 | 2026-12-14 | `BH1750（GY-302，0x23）` 与 `SHT31 红板（0x44）` 经 170 孔迷你面包板并联到 `PIN_I2C_SDA / PIN_I2C_SCL`（3.3 V 供电）实测通过：`smoke_test` 识别 `SHT31=1 BH1750=1`，室内读数 `26.30–26.40 °C, 45.7–46.1 %RH`；SHT31 红板背面 `2.4V-2.5V` 为丝印误印，3.3 V 正常 | 队友 | `firmware/smoke_test` 串口输出，接法见 `docs/playbook/02-wiring-and-breadboard.md` |
+| 11 | 2026-12-14 | 电容土壤传感器 `HW-390 V2.0.0` 接普中板 `PIN_SOIL_2`（无板载上下拉）浸水 ADC 原始值稳定为 `1483–1495`；接 `PIN_SOIL_1`（板上复用 TF 卡 `SD_CS`，带 `RP1` 10K 上拉到 3.3 V）时因探头峰值检波高阻输出被恒定拉死在满量程 `4095`，不能直连第 1 路探头 | 队友 | `firmware/smoke_test` 对比实测（`#1=4095 #2=1483~1495`）+ 普中原理图核对 |
+| 12 | 2026-12-14 | 首颗到货的 `ZX-517` MOS 模块控制孔（`TRIG/PWM`、`GND`）出厂未焊排针；改用普中板载 5 V 继电器（`PIN_LIGHT_MOS` 连 `J5` 的 `REL`，绿端子 `P2` 的 `COM/NO` 串入外部 5 V 正极）实测首次可点亮 5 V USB 植物灯带，后续关断再开未亮（待复测排查充电宝空载休眠或压线接触） | 队友 | `firmware/smoke_test` 命令 `l` 实物测试 |
 
 ## 待测（测完移到上表）
 - 水泵流量 ml/s（冒烟测试第 3 项）
