@@ -197,15 +197,48 @@ def send_command(body, wait):
     if busy:
         die(f"已有同类命令 {[c['id'] for c in busy]} 还没执行完，先等它们的结果，不要重复下发", 3)
     r = call("POST", "/api/command", body)
-    cid = r["id"]
+    wait_for(r["id"], wait)
+
+
+def find_command(cid):
+    for c in call("GET", "/api/state")["recent_commands"]:
+        if c["id"] == cid:
+            return c
+    return None
+
+
+def finished(c):
+    res = {"id": c["id"], "status": c["status"], "result": c["result"], "cst": to_cst(c["ts"]),
+           "ack_cst": to_cst(c.get("ack_ts"))}
+    photo = (c["result"] or {}).get("photo")
+    if photo:
+        res["photo_name"] = photo.rsplit("/", 1)[-1]
+        res["next"] = f"python3 ~/vibe/vibe.py photo --name {res['photo_name']}"
+    return res
+
+
+def wait_for(cid, wait):
     deadline = time.time() + wait
-    while time.time() < deadline:
+    while True:
+        c = find_command(cid)
+        if c and c["status"] in ("done", "failed"):
+            return out(finished(c))
+        if time.time() >= deadline:
+            break
         time.sleep(5)
-        for c in call("GET", "/api/state")["recent_commands"]:
-            if c["id"] == cid and c["status"] in ("done", "failed"):
-                return out({"id": cid, "status": c["status"], "result": c["result"]})
-    out({"id": cid, "status": "pending_or_delivered",
-         "note": f"{wait}s 内没收到 ack。下次醒来用 state 查这条命令，不要重发"})
+    out({"id": cid, "status": c["status"] if c else "unknown",
+         "note": f"{wait}s 内没收到 ack。命令仍在排队，设备恢复后会自动执行；"
+                 f"之后用 `vibe.py command {cid}` 查结果，不要重发"})
+
+
+def cmd_command(a):
+    c = find_command(a.id)
+    if not c:
+        die(f"最近 10 条命令里没有 #{a.id}，用 state 看 recent_commands", 1)
+    if c["status"] in ("done", "failed") or a.wait <= 0:
+        return out(finished(c) if c["status"] in ("done", "failed")
+                   else {"id": c["id"], "status": c["status"], "cst": to_cst(c["ts"])})
+    wait_for(a.id, a.wait)
 
 
 def cmd_water(a):
@@ -289,7 +322,12 @@ def main():
     p.add_argument("--wait", type=int, default=90)
     p.set_defaults(f=cmd_light)
 
-    p = sp.add_parser("snap", help="让设备现在拍一张照片")
+    p = sp.add_parser("command", help="查一条命令的执行结果（可选再等一会儿）")
+    p.add_argument("id", type=int)
+    p.add_argument("--wait", type=int, default=0)
+    p.set_defaults(f=cmd_command)
+
+    p = sp.add_parser("snap", help="让设备现在拍一张照片；ack 里带这张照片的文件名")
     p.add_argument("--reason")
     p.add_argument("--wait", type=int, default=90)
     p.set_defaults(f=cmd_snap)

@@ -1,4 +1,5 @@
 // 最小数据链路测试：ESP32 <-> relay <-> Grok bot
+// v1.1：photo 命令的 ack 带 "photo":"/api/photos/<name>"
 // 每 30 s 上报遥测（运行时间/RSSI/内存，无真实传感器），每 5 min 拍一张 JPEG 上传，
 // 每 10 s 轮询一次 bot 的命令并回 ack；遥测返回的计划版本变了就拉一次计划。
 // 命令只做"模拟执行"：photo 会真的拍照上传，light / water 只打印不动硬件。
@@ -84,13 +85,22 @@ static long jsonLong(const String& s, const char* key) {
   return i < 0 ? -1 : s.substring(i + 1).toInt();
 }
 
+static String lastPhotoUrl;
+
 static bool sendPhoto() {
   if (!camOk) { Serial.println("[cam] not ready"); return false; }
   camera_fb_t* fb = esp_camera_fb_get();
   if (!fb) { Serial.println("[cam] capture FAILED"); return false; }
   Serial.printf("[cam] %ux%u %u bytes\n", fb->width, fb->height, fb->len);
-  int code = request("POST", "/api/photo", fb->buf, fb->len, "image/jpeg", nullptr);
+  String resp;
+  int code = request("POST", "/api/photo", fb->buf, fb->len, "image/jpeg", &resp);
   esp_camera_fb_return(fb);
+  lastPhotoUrl = "";
+  int i = resp.indexOf("\"url\"");
+  if (code == 200 && i >= 0) {
+    int a = resp.indexOf('"', resp.indexOf(':', i) + 1), b = resp.indexOf('"', a + 1);
+    if (a >= 0 && b > a) lastPhotoUrl = resp.substring(a + 1, b);
+  }
   return code == 200;
 }
 
@@ -130,8 +140,11 @@ static void pollCommand() {
   } else if (resp.indexOf("\"water\"") >= 0) {
     detail = "simulated water (pump not driven in link_test)";
   }
-  char ack[160];
-  snprintf(ack, sizeof ack, "{\"ok\":%s,\"detail\":\"%s\",\"uptime_s\":%lu}", ok ? "true" : "false", detail, millis() / 1000);
+  bool isPhoto = resp.indexOf("\"photo\"") >= 0;
+  char ack[256];
+  snprintf(ack, sizeof ack, "{\"ok\":%s,\"detail\":\"%s\",\"uptime_s\":%lu%s%s%s}", ok ? "true" : "false", detail,
+           millis() / 1000, (isPhoto && ok) ? ",\"photo\":\"" : "", (isPhoto && ok) ? lastPhotoUrl.c_str() : "",
+           (isPhoto && ok) ? "\"" : "");
   String path = String("/api/command/") + id + "/ack";
   request("POST", path.c_str(), (const uint8_t*)ack, strlen(ack), "application/json", nullptr);
 }

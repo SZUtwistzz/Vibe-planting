@@ -36,6 +36,7 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 | `photo [--name X] [--out PATH]` | 把照片下到本地文件，然后**用读图能力打开** | `saved`、`bytes`、`taken_cst` |
 | `photos [--limit 10]` | 列最近照片的文件名，用来做前后对比 | `name`、`cst`、`bytes` |
 | `plan-get` | 读当前计划 | `{version, ts, plan}` |
+| `command ID [--wait 0]` | 查某条命令的结果（掉线后补执行的命令用它查，别重发）。`snap` 的结果里有 `photo_name` | `status`、`result`、`ack_cst`、`photo_name` |
 | `logs [--limit 20]` | 读自己以前写的决策日志（新→旧） | — |
 
 `state.warnings` 里可能出现：
@@ -54,7 +55,8 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 `water` / `light` / `snap` 下发后默认等最多 90 秒的 ack（`--wait` 可改）：
 - `status: done` + `result`：设备已执行，`result.detail` 里有实际情况（比如被固件上限截断）。
 - `status: failed`：设备执行失败，看 `result.detail`。
-- `pending_or_delivered`：没等到 ack。下次醒来用 `state` 查这条命令的 id，**不要重发**。
+- 超时没等到 ack：命令还在排队（设备掉线时常见，恢复后会自动补执行）。之后用 `command <id>` 查结果，**不要重发**。
+- `snap` 成功时输出 `photo_name`，用 `photo --name <photo_name>` 下载**这一张**；不要用 latest，定时拍照可能同时上传了别的照片。
 - 设备掉线时命令会排队，恢复联网后才执行。
 
 ## 计划格式（schema 1）
@@ -78,7 +80,7 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 |---|---|---|
 | `water` | `ml`、`reason` | 按实测流量换算成泵运行时间，受硬上限截断；ack 的 `detail` 写实际运行 ms 和折算 ml |
 | `light` | `on`、`minutes`、`reason` | 临时覆盖计划 `minutes` 分钟，到期回到计划 |
-| `photo` | `reason` | 立即拍照并上传 |
+| `photo` | `reason` | 立即拍照并上传；ack 的 `result.photo` 写上传后的路径 `/api/photos/<name>` |
 
 ## 遥测字段
 现在的 `link_test` 只报：`fw, uptime_s, rssi, heap, psram_free, cam_ok, sim_light, ok, fail`。
