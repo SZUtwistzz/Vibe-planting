@@ -14,8 +14,9 @@ export const SITE = {
  * 标定方法见 docs/verified-facts/facts.md 待测清单：探头在空气中 = dry，泡在水里 = wet。
  */
 export const SOIL_CAL = {
-  left: { dry: 21000, wet: 9500, calibrated: false },
-  right: { dry: 21000, wet: 9500, calibrated: false },
+  // 12-17 T0 前粗测：探头悬空 = dry，椰糠浇透 = wet。只测了一次，仍按估算处理
+  left: { dry: 21200, wet: 7600, calibrated: false },
+  right: { dry: 21400, wet: 8500, calibrated: false },
 }
 
 export function soilPct(raw: number | null | undefined, side: 'left' | 'right'): number | null {

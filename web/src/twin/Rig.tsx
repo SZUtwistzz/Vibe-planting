@@ -105,20 +105,20 @@ function Shelf({ m }: { m: Mats }) {
 }
 
 // ---------- 育苗盒 + 椰糠 + 苗（苗只是示意） ----------
-/** 一排（3 格）苗；row 0 = 后排（靠墙），row 1 = 前排 */
-function Sprouts({ kind, row, seed, cellW, cellD, cols, rows, y }: { kind: 'pea' | 'radish'; row: number; seed: number; cellW: number; cellD: number; cols: number; rows: number; y: number }) {
+/** 一列（3 格，前后排开）苗；col 0 = 西列，col 1 = 东列 */
+function Sprouts({ kind, col, seed, cellW, cellD, cols, rows, y }: { kind: 'pea' | 'radish'; col: number; seed: number; cellW: number; cellD: number; cols: number; rows: number; y: number }) {
   const m = getMaterials(true)
   const stems = useRef<THREE.InstancedMesh>(null)
   const leaves = useRef<THREE.InstancedMesh>(null)
   const per = RIG.sprout.perCell
-  const count = cols * per
+  const count = rows * per
   useLayoutEffect(() => {
     let s = seed
     const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647)
     const o = new THREE.Object3D()
     let k = 0
-    const r = row
-    for (let c = 0; c < cols; c++) for (let i = 0; i < per; i++) {
+    const c = col
+    for (let r = 0; r < rows; r++) for (let i = 0; i < per; i++) {
       const x = (c - (cols - 1) / 2) * cellW + (rnd() - 0.5) * cellW * 0.7
       const z = (r - (rows - 1) / 2) * cellD + (rnd() - 0.5) * cellD * 0.7
       const h = RIG.sprout.height * (kind === 'pea' ? 1 : 0.72) * (0.7 + rnd() * 0.5)
@@ -141,7 +141,7 @@ function Sprouts({ kind, row, seed, cellW, cellD, cols, rows, y }: { kind: 'pea'
     }
     stems.current!.instanceMatrix.needsUpdate = true
     leaves.current!.instanceMatrix.needsUpdate = true
-  }, [kind, row, seed, cellW, cellD, cols, rows, y, per])
+  }, [kind, col, seed, cellW, cellD, cols, rows, y, per])
   return (
     <group>
       <instancedMesh ref={stems} args={[undefined, undefined, count]} material={kind === 'pea' ? m.stemPea : m.stemRadish} castShadow>
@@ -154,6 +154,13 @@ function Sprouts({ kind, row, seed, cellW, cellD, cols, rows, y }: { kind: 'pea'
   )
 }
 
+/** 探头在豌豆列中间那格：相对盘中心的 x 偏移 */
+function probeOffsetX() {
+  const { cells } = RIG.tray
+  const col = RIG.planting.eastCol === 'pea' ? 1 : 0
+  return (col - (cells.cols - 1) / 2) * (cells.w / cells.cols)
+}
+
 function Tray({ side, wet, m }: { side: 'L' | 'R'; wet: number; m: Mats }) {
   const { base, cells, gap, y, z } = RIG.tray
   const x = (side === 'L' ? -1 : 1) * (gap / 2 + base.w / 2)
@@ -163,6 +170,7 @@ function Tray({ side, wet, m }: { side: 'L' | 'R'; wet: number; m: Mats }) {
   const cd = cells.d / cells.rows
   const cellY = base.h - 10 + cells.lift
   const soilTop = cellY + cells.h - 8
+  const probeX = probeOffsetX()
   return (
     <group position={[x, y, z]}>
       <Part id={side === 'L' ? 'trayL' : 'trayR'} anchor={[0, soilTop + 70, 0]}>
@@ -175,19 +183,19 @@ function Tray({ side, wet, m }: { side: 'L' | 'R'; wet: number; m: Mats }) {
         <group position={[0, cellY, 0]}>
           <OpenBox w={cells.w} d={cells.d} h={cells.h} t={1.6} mat={m.cellTray} position={[0, 0, 0]} />
           {Array.from({ length: cells.cols - 1 }, (_, i) => <Box key={'c' + i} size={[1.2, cells.h, cells.d - 3]} position={[(i + 1 - cells.cols / 2) * cw, cells.h / 2, 0]} mat={m.cellTray} />)}
-          <Box size={[cells.w - 3, cells.h, 1.2]} position={[0, cells.h / 2, 0]} mat={m.cellTray} />
+          {Array.from({ length: cells.rows - 1 }, (_, i) => <Box key={'r' + i} size={[cells.w - 3, cells.h, 1.2]} position={[0, cells.h / 2, (i + 1 - cells.rows / 2) * cd]} mat={m.cellTray} />)}
           <mesh position={[0, cells.h - 8 - (cells.h - 10) / 2, 0]} material={soil} receiveShadow>
             <boxGeometry args={[cells.w - 4, cells.h - 10, cells.d - 4]} />
             <Lit />
           </mesh>
         </group>
-        <Sprouts kind={RIG.planting.backRow} row={0} seed={side === 'L' ? 11 : 37} cellW={cw} cellD={cd} cols={cells.cols} rows={cells.rows} y={soilTop} />
-        <Sprouts kind={RIG.planting.frontRow} row={1} seed={side === 'L' ? 23 : 53} cellW={cw} cellD={cd} cols={cells.cols} rows={cells.rows} y={soilTop} />
+        <Sprouts kind={RIG.planting.westCol} col={0} seed={side === 'L' ? 11 : 37} cellW={cw} cellD={cd} cols={cells.cols} rows={cells.rows} y={soilTop} />
+        <Sprouts kind={RIG.planting.eastCol} col={1} seed={side === 'L' ? 23 : 53} cellW={cw} cellD={cd} cols={cells.cols} rows={cells.rows} y={soilTop} />
       </Part>
-      {/* 土壤探头：前排中间格 */}
-      <Part id={side === 'L' ? 'soilL' : 'soilR'} anchor={[0, soilTop + 60, cd / 2]}>
-        <Box size={[20, 95, 1.6]} position={[0, soilTop - 10, cd / 2]} mat={m.pcbBlack} />
-        <Box size={[20, 3, 1.8]} position={[0, soilTop + 8, cd / 2]} mat={m.abs} />
+      {/* 土壤探头：豌豆列中间那格 */}
+      <Part id={side === 'L' ? 'soilL' : 'soilR'} anchor={[probeX, soilTop + 60, 0]}>
+        <Box size={[1.6, 95, 20]} position={[probeX, soilTop - 10, 0]} mat={m.pcbBlack} />
+        <Box size={[1.8, 3, 20]} position={[probeX, soilTop + 8, 0]} mat={m.abs} />
       </Part>
     </group>
   )
@@ -479,12 +487,12 @@ function useAnchors(): Partial<Record<PartId, V3>> {
     return {
       shelf: [RIG.shelf.width / 2, RIG.shelf.height + 20, RIG.shelf.depth / 2],
       trayL: [xL, top, t.z], trayR: [xR, top, t.z],
-      soilL: [xL, top - 10, t.z + 40], soilR: [xR, top - 10, t.z + 40],
+      soilL: [xL + probeOffsetX(), top - 10, t.z], soilR: [xR + probeOffsetX(), top - 10, t.z],
       tank: [RIG.tank.x, RIG.shelf.levels[0] + RIG.tank.height + 50, RIG.tank.z],
       pump: [RIG.tank.x, RIG.shelf.levels[0] + 80, RIG.tank.z],
       valve: [RIG.tank.x + 30, RIG.shelf.levels[0] + 40 + RIG.checkValve.offset, RIG.tank.z],
       tee: [RIG.tee.pos[0], RIG.tee.pos[1] + 40, RIG.tee.pos[2]],
-      dripL: [xL, t.y + 200, -20], feedR: [xR - 70, t.y + 120, -62],
+      dripL: [xL, t.y + 200, -20], feedR: [xR - 40, t.y + 120, -78],
       light: [0, RIG.lights.y + 40, RIG.lights.zs[1]],
       ebox: [0, RIG.ebox.y + RIG.ebox.h + 40, RIG.ebox.z],
       camera: [RIG.camera.pos[0], RIG.camera.pos[1] - 30, RIG.camera.pos[2] + 30],

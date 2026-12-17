@@ -30,7 +30,7 @@ function Big({ v, d = 0, unit, glow = false }: { v: number | null | undefined; d
 function SoilCard({ side, raw, prevRaw }: { side: 'left' | 'right'; raw?: number; prevRaw?: number }) {
   const pct = soilPct(raw, side)
   const cal = SOIL_CAL[side].calibrated
-  const name = side === 'left' ? '左盘 · 豌豆排' : '右盘 · 豌豆排'
+  const name = side === 'left' ? '左盘 · 豌豆列' : '右盘 · 豌豆列'
   return (
     <Card className="col-span-2 !min-h-0" en={side === 'left' ? 'SOIL L' : 'SOIL R'} zh={name}
       foot={<><span>{side === 'left' ? '上方滴灌' : '底部浸灌'} · 原始值越大越干</span><Delta cur={raw} prev={prevRaw} invert /></>}>

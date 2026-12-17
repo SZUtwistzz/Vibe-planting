@@ -14,18 +14,19 @@ export const RIG = {
   },
   /** 接水托盘（中层，盘下） */
   leakTray: { w: 420, d: 270, h: 22 },
-  /** 两个育苗盒：白色底盘 + 6 格苗盘（2 排 × 3 格）。左盘方案一滴灌，右盘方案二底部浸灌。两盘都混种，见 planting */
+  /** 两个育苗盒：白色底盘 + 6 格苗盘（东西 2 列 × 南北 3 格，长边朝前后，见 12-17 相机照片）。左盘方案一滴灌，右盘方案二底部浸灌。两盘都混种，见 planting */
   tray: {
-    base: { w: 190, d: 140, h: 45 },   // 白色底盘
-    cells: { cols: 3, rows: 2, w: 176, d: 126, h: 50, lift: 14 },   // 苗盘，抬高 lift（格底高于溢流口）
+    base: { w: 140, d: 190, h: 45 },   // 白色底盘
+    cells: { cols: 2, rows: 3, w: 126, d: 176, h: 50, lift: 14 },   // 苗盘，抬高 lift（格底高于溢流口）
     gap: 30,                           // 两盘之间（BH1750 立在缝里）
     y: 400 + 22,                       // 放在接水托盘里
     z: 10,
     overflowHeight: 10,                // 底盘溢流口高度
   },
-  /** 种法（12-17 相机确认）：两盘都混种，靠墙的后排种萝卜、前排种豌豆；两支土壤探头都插在豌豆排中间那格。
-   *  相机画面旋转了 90°，照片里的"左列"就是这里的后排。 */
-  planting: { backRow: 'radish', frontRow: 'pea' } as { backRow: 'pea' | 'radish'; frontRow: 'pea' | 'radish' },
+  /** 种法（12-17）：两盘都混种，每盘一列（3 格，前后排开）萝卜、一列豌豆；两支土壤探头都插在豌豆列中间那格。
+   *  相机照片里滴灌盘在左、每盘左列是萝卜，所以萝卜列总在"靠滴灌盘那一侧"。孪生里滴灌盘在西，
+   *  所以萝卜在每盘西列、豌豆在东列。这个相对关系不受照片是否镜像影响。 */
+  planting: { westCol: 'radish', eastCol: 'pea' } as { westCol: 'pea' | 'radish'; eastCol: 'pea' | 'radish' },
   sprout: {
     perCell: 9,
     height: 55,                        // 仅示意，真实长势看相机照片
@@ -68,21 +69,21 @@ export function tubePaths() {
     ] as V3[],
     /** 三通 → 左盘上方 U 形打孔管（6 格正上方） */
     dripLeft: [
-      tee, [leftX - 20, 470, backZ], [leftX - 60, trayTop + 25, -40],
-      [leftX - 60, trayTop + 25, 45], [leftX + 60, trayTop + 25, 45], [leftX + 60, trayTop + 25, -40],
+      tee, [leftX - 10, 470, backZ], [leftX - 30, trayTop + 25, -70],
+      [leftX - 30, trayTop + 25, 70], [leftX + 30, trayTop + 25, 70], [leftX + 30, trayTop + 25, -70],
     ] as V3[],
     /** 打孔管末端 → 可调滴头①（回水节流）→ 回水箱 */
     returnLeft: [
-      [leftX + 60, trayTop + 25, -40], [leftX + 70, trayTop + 10, -100], [-215, 420, -132],
+      [leftX + 30, trayTop + 25, -70], [leftX + 40, trayTop + 10, -112], [-215, 420, -132],
       [-215, tankTop + 40, -110], [tank.x + 20, tankTop + 26, tank.z + 6],
     ] as V3[],
     /** 三通 → 可调滴头② → 右盘白色底盘 */
     feedRight: [
-      tee, [40, 470, backZ], [rightX - 70, tray.y + tray.base.h + 30, -62], [rightX - 70, tray.y + 20, -62],
+      tee, [40, 470, backZ], [rightX - 40, tray.y + tray.base.h + 30, -78], [rightX - 40, tray.y + 20, -78],
     ] as V3[],
     /** 右盘底盘溢流口（1 cm）→ 回水箱 */
     overflowRight: [
-      [rightX - 98, tray.y + tray.overflowHeight, -40], [rightX - 112, tray.y - 10, -90], [40, 405, -132],
+      [rightX - 72, tray.y + tray.overflowHeight, -40], [rightX - 86, tray.y - 10, -100], [40, 405, -132],
       [-215, 400, -138], [-218, tankTop + 50, -100], [tank.x - 18, tankTop + 26, tank.z + 4],
     ] as V3[],
   }
