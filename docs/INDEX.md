@@ -12,6 +12,7 @@
 - [playbook/01-hardware-smoke-test.md](playbook/01-hardware-smoke-test.md) —— 硬件冒烟测试
 - [playbook/02-wiring-and-breadboard.md](playbook/02-wiring-and-breadboard.md) —— 开发板接口定位与面包板接线指南
 - [playbook/03-full-rebuild-and-control-guide.md](playbook/03-full-rebuild-and-control-guide.md) —— 全套硬件重装与控制逻辑指南
+- [playbook/04-shelf-assembly.md](playbook/04-shelf-assembly.md) —— 上架安装：传感器、板子、水路的位置（含标注图）
 
 ## Verified facts（实测事实）
 - [verified-facts/facts.md](verified-facts/facts.md) —— 实测事实表 + 待测清单

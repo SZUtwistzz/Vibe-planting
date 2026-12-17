@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1260" font-family="WenQuanYi Zen Hei, sans-serif">
+<rect width="2000" height="1260" fill="#fff"/>
+<text x="40" y="48" font-size="30" font-weight="bold">Vibe planting 传感器与板子安装位置（按设计 v1 三层架 450×300×815 mm）</text>
+<text x="40" y="80" font-size="17" fill="#555">红圈数字 = 元件编号（对照右侧说明）。红线 = 5V 电源，蓝线 = 信号，青线 = 水管。原则：水走左边，电走右边，水箱在最低处。架子实测尺寸不同就按比例挪。</text>
+<text x="90" y="128" font-size="22" font-weight="bold">正视图（站在南边/栏杆往北墙看）</text>
+<rect x="90.0" y="378.9000000000001" width="15.579999999999998" height="701.0999999999999" fill="#8a919c"/>
+<rect x="443.41999999999996" y="378.9000000000001" width="15.579999999999998" height="701.0999999999999" fill="#8a919c"/>
+<rect x="90.0" y="1018.5" width="369.0" height="12.299999999999999" fill="#6b7280"/>
+<text x="467.0" y="1030.5" font-size="13" fill="#666">下层 75</text>
+<rect x="90.0" y="772.5" width="369.0" height="12.299999999999999" fill="#6b7280"/>
+<text x="467.0" y="784.5" font-size="13" fill="#666">中层 375</text>
+<rect x="90.0" y="444.5" width="369.0" height="12.299999999999999" fill="#6b7280"/>
+<text x="467.0" y="456.5" font-size="13" fill="#666">上层 775</text>
+<rect x="114.6" y="838.1" width="122.99999999999999" height="180.39999999999998" rx="18" fill="#bae6fd" stroke="#0284c7"/>
+<rect x="159.7" y="813.5" width="32.8" height="24.599999999999998" fill="#bae6fd" stroke="#0284c7"/>
+<rect x="159.7" y="993.9" width="31.159999999999997" height="20.5" fill="#111"/>
+<line x1="175.28" y1="1003.74" x2="175.28" y2="1003.74" stroke="#333" stroke-width="1"/>
+<circle cx="175.28" cy="1003.74" r="13" fill="#d62828"/><text x="175.28" y="1008.74" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">8</text>
+<circle cx="139.2" cy="920.1" r="13" fill="#d62828"/><text x="139.2" y="925.1" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">9</text>
+<text x="122.8" y="870.9" font-size="14">饮料瓶水箱</text>
+<polyline points="175.28,993.9 175.28,801.2 99.84,801.2 99.84,698.7 274.5,698.7" fill="none" stroke="#0ea5e9" stroke-width="4"/>
+<line x1="274.5" y1="698.7" x2="188.39999999999998" y2="698.7" stroke="#0ea5e9" stroke-width="4"/>
+<line x1="188.39999999999998" y1="698.7" x2="188.39999999999998" y2="719.2" stroke="#0ea5e9" stroke-width="4"/>
+<circle cx="188.39999999999998" cy="721.6600000000001" r="5" fill="#15803d"/>
+<line x1="274.5" y1="698.7" x2="360.59999999999997" y2="698.7" stroke="#0ea5e9" stroke-width="4"/>
+<line x1="360.59999999999997" y1="698.7" x2="360.59999999999997" y2="719.2" stroke="#0ea5e9" stroke-width="4"/>
+<circle cx="360.59999999999997" cy="721.6600000000001" r="5" fill="#15803d"/>
+<rect x="270.4" y="693.78" width="10" height="10" fill="#fff" stroke="#0ea5e9" stroke-width="2"/>
+<circle cx="77.84" cy="821.7" r="13" fill="#0ea5e9"/><text x="77.84" y="826.7" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">10</text>
+<rect x="102.3" y="747.9000000000001" width="344.4" height="24.599999999999998" fill="#93c5fd" opacity=".6"/>
+<rect x="114.6" y="731.5" width="147.6" height="41.0" fill="#f1f5f0" stroke="#999"/>
+<rect x="114.6" y="731.5" width="147.6" height="6.56" fill="#8b5a2b"/>
+<text x="188.39999999999998" y="760.2" font-size="13" text-anchor="middle">豌豆苗</text>
+<rect x="286.79999999999995" y="731.5" width="147.6" height="41.0" fill="#f1f5f0" stroke="#999"/>
+<rect x="286.79999999999995" y="731.5" width="147.6" height="6.56" fill="#8b5a2b"/>
+<text x="360.59999999999997" y="760.2" font-size="13" text-anchor="middle">萝卜苗</text>
+<rect x="179.38" y="688.04" width="18.04" height="80.36" fill="#111" opacity=".85"/>
+<rect x="179.38" y="688.04" width="18.04" height="31.159999999999997" fill="#dc2626" opacity=".9"/>
+<rect x="351.58" y="688.04" width="18.04" height="80.36" fill="#111" opacity=".85"/>
+<rect x="351.58" y="688.04" width="18.04" height="31.159999999999997" fill="#dc2626" opacity=".9"/>
+<line x1="198.39999999999998" y1="706.9000000000001" x2="228.39999999999998" y2="657.7" stroke="#333" stroke-width="1"/>
+<circle cx="228.39999999999998" cy="657.7" r="13" fill="#d62828"/><text x="228.39999999999998" y="662.7" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
+<line x1="370.59999999999997" y1="706.9000000000001" x2="400.59999999999997" y2="657.7" stroke="#333" stroke-width="1"/>
+<circle cx="400.59999999999997" cy="657.7" r="13" fill="#d62828"/><text x="400.59999999999997" y="662.7" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
+<line x1="274.5" y1="747.9000000000001" x2="274.5" y2="649.5" stroke="#a16207" stroke-width="3"/>
+<rect x="267.5" y="644.5" width="14" height="6" fill="#1d4ed8"/>
+<line x1="274.5" y1="643.5" x2="274.5" y2="601.5" stroke="#333" stroke-width="1"/>
+<circle cx="274.5" cy="601.5" r="13" fill="#d62828"/><text x="274.5" y="606.5" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+<line x1="102.3" y1="542.9" x2="446.7" y2="542.9" stroke="#ec4899" stroke-width="4"/>
+<line x1="102.3" y1="548.9" x2="446.7" y2="548.9" stroke="#ec4899" stroke-width="4"/>
+<line x1="155.6" y1="542.9" x2="155.6" y2="510.9" stroke="#333" stroke-width="1"/>
+<circle cx="155.6" cy="510.9" r="13" fill="#d62828"/><text x="155.6" y="515.9" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
+<text x="172.0" y="566.9" font-size="13" fill="#be185d">灯面朝下，离土面约 18 cm；T0 前定好，之后不能再动</text>
+<line x1="266.29999999999995" y1="497.80000000000007" x2="266.29999999999995" y2="411.70000000000005" stroke="#f59e0b" stroke-width="4"/>
+<rect x="254.29999999999995" y="491.80000000000007" width="24" height="16" fill="#111"/>
+<line x1="278.29999999999995" y1="497.80000000000007" x2="326.29999999999995" y2="507.80000000000007" stroke="#333" stroke-width="1"/>
+<circle cx="326.29999999999995" cy="507.80000000000007" r="13" fill="#d62828"/><text x="326.29999999999995" y="512.8000000000001" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
+<rect x="254.0" y="411.70000000000005" width="16.4" height="32.8" fill="#b08050"/><rect x="352.4" y="411.70000000000005" width="16.4" height="32.8" fill="#b08050"/>
+<rect x="245.79999999999998" y="337.9000000000001" width="131.2" height="73.8" fill="#efe9dc" stroke="#777" stroke-width="2"/>
+<text x="311.4" y="366.6" font-size="13" text-anchor="middle">ESP32-S3</text><text x="311.4" y="383.0" font-size="13" text-anchor="middle">DS3231/MOS</text>
+<circle cx="227.79999999999998" cy="347.9000000000001" r="13" fill="#d62828"/><text x="227.79999999999998" y="352.9000000000001" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
+<rect x="385.2" y="424.0" width="57.4" height="20.5" fill="#2d3340"/>
+<circle cx="462.59999999999997" cy="419.9000000000001" r="13" fill="#d62828"/><text x="462.59999999999997" y="424.9000000000001" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">11</text>
+<polyline points="360.59999999999997,411.70000000000005 360.59999999999997,469.1 449.15999999999997,469.1 449.15999999999997,698.7" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<polyline points="336.0,411.70000000000005 336.0,478.94000000000005 454.08,478.94000000000005 454.08,801.2" fill="none" stroke="#d62828" stroke-width="3"/>
+<polyline points="454.08,801.2 196.6,801.2 181.83999999999997,809.4000000000001" fill="none" stroke="#d62828" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="254.0" y="817.2" font-size="12" fill="#d62828">泵线沿右后立杆下来，从瓶口进</text>
+<path d="M 360.59999999999997 469.1 q -10 30 -20 0" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<rect x="442.59999999999997" y="690.7" width="18" height="16" fill="#fde047" stroke="#333"/>
+<line x1="449.97999999999996" y1="698.7" x2="494.97999999999996" y2="678.7" stroke="#333" stroke-width="1"/>
+<circle cx="494.97999999999996" cy="678.7" r="13" fill="#d62828"/><text x="494.97999999999996" y="683.7" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">12</text>
+<line x1="459.0" y1="608.5" x2="514.0" y2="608.5" stroke="#666" stroke-width="3"/>
+<path d="M 486.0 638.5 L 494.0 588.5 L 534.0 588.5 L 542.0 638.5 Z" fill="#fff" stroke="#555" stroke-width="2"/>
+<rect x="507.0" y="620.5" width="14" height="8" fill="#d62828"/>
+<circle cx="556.0" cy="608.5" r="13" fill="#d62828"/><text x="556.0" y="613.5" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
+<path d="M 459.0 592.1 q 40 0 45.0 -39.200000000000045" fill="none" stroke="#444" stroke-width="3"/>
+<rect x="501.0" y="528.9" width="36" height="28" fill="#444"/>
+<circle cx="553.0" cy="532.9" r="13" fill="#d62828"/><text x="553.0" y="537.9" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
+<line x1="90.0" y1="1102" x2="459.0" y2="1102" stroke="#d62828"/><text x="274.5" y="1120" font-size="13" fill="#d62828" text-anchor="middle">450</text>
+<text x="83.44" y="608.5" font-size="12" fill="#666" text-anchor="end">西/侧墙</text>
+<text x="690" y="128" font-size="22" font-weight="bold">侧视图（从东往西看，左南右北）</text>
+<rect x="700.0" y="378.9000000000001" width="15.579999999999998" height="701.0999999999999" fill="#8a919c"/>
+<rect x="930.42" y="378.9000000000001" width="15.579999999999998" height="701.0999999999999" fill="#8a919c"/>
+<rect x="700.0" y="1018.5" width="245.99999999999997" height="12.299999999999999" fill="#6b7280"/>
+<rect x="700.0" y="772.5" width="245.99999999999997" height="12.299999999999999" fill="#6b7280"/>
+<rect x="700.0" y="444.5" width="245.99999999999997" height="12.299999999999999" fill="#6b7280"/>
+<rect x="954.2" y="342.0" width="10" height="738.0" fill="#d6cfc4"/><text x="966.5" y="670.0" font-size="13" fill="#888">北墙</text>
+<rect x="798.4" y="838.1" width="122.99999999999999" height="180.39999999999998" rx="18" fill="#bae6fd" stroke="#0284c7"/>
+<circle cx="859.9" cy="920.1" r="13" fill="#d62828"/><text x="859.9" y="925.1" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">9</text>
+<rect x="716.4" y="747.9000000000001" width="213.2" height="24.599999999999998" fill="#93c5fd" opacity=".6"/>
+<rect x="769.7" y="731.5" width="106.6" height="41.0" fill="#f1f5f0" stroke="#999"/>
+<rect x="769.7" y="731.5" width="106.6" height="6.56" fill="#8b5a2b"/>
+<rect x="793.94" y="688.04" width="4" height="80.36" fill="#111"/>
+<circle cx="771.94" cy="698.7" r="13" fill="#d62828"/><text x="771.94" y="703.7" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
+<circle cx="850.06" cy="721.6600000000001" r="5" fill="#15803d"/><line x1="850.06" y1="719.2" x2="850.06" y2="698.7" stroke="#0ea5e9" stroke-width="4"/><line x1="850.06" y1="698.7" x2="921.4" y2="698.7" stroke="#0ea5e9" stroke-width="4"/>
+<text x="823.0" y="688.86" font-size="12" fill="#0369a1">滴头在后排</text>
+<line x1="823.0" y1="747.9000000000001" x2="823.0" y2="649.5" stroke="#a16207" stroke-width="3"/><rect x="815.0" y="644.5" width="16" height="6" fill="#1d4ed8"/>
+<circle cx="849.0" cy="635.5" r="13" fill="#d62828"/><text x="849.0" y="640.5" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+<rect x="772.9" y="539.9" width="10" height="6" fill="#ec4899"/>
+<rect x="805.7" y="539.9" width="10" height="6" fill="#ec4899"/>
+<circle cx="794.3" cy="516.9" r="13" fill="#d62828"/><text x="794.3" y="521.9" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
+<polygon points="921.4,497.80000000000007 769.7,706.9000000000001 876.3,706.9000000000001" fill="#f59e0b" opacity=".15" stroke="#f59e0b" stroke-dasharray="5 4"/>
+<rect x="911.4" y="489.80000000000007" width="20" height="16" fill="#111" transform="rotate(-20 921.4 497.80000000000007)"/>
+<circle cx="951.4" cy="505.80000000000007" r="13" fill="#d62828"/><text x="951.4" y="510.80000000000007" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
+<line x1="921.4" y1="497.80000000000007" x2="921.4" y2="411.70000000000005" stroke="#f59e0b" stroke-width="4"/>
+<text x="823.0" y="537.8000000000001" font-size="12" fill="#b45309">镜头朝南下方，俯角约 60–70°，</text><text x="823.0" y="553.8000000000001" font-size="12" fill="#b45309">画面要同时框住两盘前后沿</text>
+<rect x="847.6" y="337.9000000000001" width="90.19999999999999" height="73.8" fill="#efe9dc" stroke="#777" stroke-width="2"/>
+<circle cx="829.6" cy="347.9000000000001" r="13" fill="#d62828"/><text x="829.6" y="352.9000000000001" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
+<rect x="720.5" y="424.0" width="57.4" height="20.5" fill="#2d3340"/>
+<circle cx="749.2" cy="406.0" r="13" fill="#d62828"/><text x="749.2" y="411.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">11</text>
+<rect x="927.7" y="690.7" width="14" height="16" fill="#fde047" stroke="#333"/>
+<circle cx="907.7" cy="702.7" r="13" fill="#d62828"/><text x="907.7" y="707.7" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">12</text>
+<path d="M 932.0 633.5 L 938.0 593.5 L 954.0 593.5 L 960.0 633.5 Z" fill="#fff" stroke="#555" stroke-width="2"/>
+<circle cx="916.0" cy="608.5" r="13" fill="#d62828"/><text x="916.0" y="613.5" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
+<rect x="650.8" y="528.9" width="30" height="28" fill="#444"/>
+<circle cx="663.1" cy="512.9" r="13" fill="#d62828"/><text x="663.1" y="517.9" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
+<text x="642.6" y="576.9" font-size="12">右前立杆外</text>
+<line x1="700.0" y1="1102" x2="946.0" y2="1102" stroke="#d62828"/><text x="823.0" y="1120" font-size="13" fill="#d62828" text-anchor="middle">300（南 ← → 北）</text>
+<text x="1120" y="128" font-size="22" font-weight="bold">中层俯视（北墙在上）</text>
+<rect x="1120.0" y="170.0" width="450.0" height="300.0" fill="#f5f5f4" stroke="#6b7280" stroke-width="3"/>
+<circle cx="1120.0" cy="470.0" r="9" fill="#8a919c"/>
+<circle cx="1570.0" cy="470.0" r="9" fill="#8a919c"/>
+<circle cx="1120.0" cy="170.0" r="9" fill="#8a919c"/>
+<circle cx="1570.0" cy="170.0" r="9" fill="#8a919c"/>
+<rect x="1135.0" y="190.0" width="420.0" height="260.0" fill="#dbeafe" stroke="#93c5fd"/>
+<rect x="1150.0" y="255.0" width="180.0" height="130.0" fill="#bbe3a0" stroke="#4d7c0f"/>
+<line x1="1210.0" y1="255.0" x2="1210.0" y2="385.0" stroke="#4d7c0f"/>
+<line x1="1270.0" y1="255.0" x2="1270.0" y2="385.0" stroke="#4d7c0f"/>
+<line x1="1150.0" y1="320.0" x2="1330.0" y2="320.0" stroke="#4d7c0f"/>
+<text x="1154.0" y="249.0" font-size="12">豌豆苗</text>
+<rect x="1360.0" y="255.0" width="180.0" height="130.0" fill="#bbe3a0" stroke="#4d7c0f"/>
+<line x1="1420.0" y1="255.0" x2="1420.0" y2="385.0" stroke="#4d7c0f"/>
+<line x1="1480.0" y1="255.0" x2="1480.0" y2="385.0" stroke="#4d7c0f"/>
+<line x1="1360.0" y1="320.0" x2="1540.0" y2="320.0" stroke="#4d7c0f"/>
+<text x="1364.0" y="249.0" font-size="12">萝卜苗</text>
+<rect x="1135.0" y="370.0" width="420.0" height="10" fill="#ec4899" opacity=".35"/>
+<rect x="1135.0" y="330.0" width="420.0" height="10" fill="#ec4899" opacity=".35"/>
+<circle cx="1587.0" cy="355.0" r="13" fill="#d62828"/><text x="1587.0" y="360.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
+<polyline points="1132.0,182.0 1132.0,202.0 1345.0,202.0" fill="none" stroke="#0ea5e9" stroke-width="4"/>
+<polyline points="1345.0,202.0 1240.0,202.0 1240.0,287.0" fill="none" stroke="#0ea5e9" stroke-width="4"/>
+<circle cx="1240.0" cy="287.0" r="7" fill="#15803d"/>
+<polyline points="1345.0,202.0 1450.0,202.0 1450.0,287.0" fill="none" stroke="#0ea5e9" stroke-width="4"/>
+<circle cx="1450.0" cy="287.0" r="7" fill="#15803d"/>
+<rect x="1339.0" y="196.0" width="12" height="12" fill="#fff" stroke="#0ea5e9" stroke-width="2"/>
+<text x="1352.0" y="194.0" font-size="12" fill="#0369a1">T 三通</text>
+<circle cx="1108.0" cy="182.0" r="13" fill="#0ea5e9"/><text x="1108.0" y="187.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">10</text>
+<polyline points="1565.0,178.0 1240.0,178.0" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<polyline points="1254.0,178.0 1254.0,353.0" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="1229.0" y="351.0" width="22" height="4" fill="#111"/>
+<polyline points="1464.0,178.0 1464.0,353.0" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="1439.0" y="351.0" width="22" height="4" fill="#111"/>
+<circle cx="1240.0" cy="375.0" r="13" fill="#d62828"/><text x="1240.0" y="380.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
+<circle cx="1450.0" cy="375.0" r="13" fill="#d62828"/><text x="1450.0" y="380.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
+<polyline points="1352.0,178.0 1352.0,320.0" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="1338.0" y="310.0" width="14" height="20" fill="#1d4ed8"/>
+<circle cx="1345.0" cy="350.0" r="13" fill="#d62828"/><text x="1345.0" y="355.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+<rect x="1325.0" y="192.0" width="20" height="16" fill="none" stroke="#111" stroke-dasharray="3 2" stroke-width="2"/>
+<circle cx="1300.0" cy="230.0" r="13" fill="#d62828"/><text x="1300.0" y="235.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
+<rect x="1552.0" y="170.0" width="16" height="16" fill="#fde047" stroke="#333"/>
+<circle cx="1562.0" cy="152.0" r="13" fill="#d62828"/><text x="1562.0" y="157.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">12</text>
+<path d="M 1590.0 190.0 a 24 24 0 1 0 0.1 0" fill="#fff" stroke="#555" stroke-width="2"/>
+<circle cx="1630.0" cy="190.0" r="13" fill="#d62828"/><text x="1630.0" y="195.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
+<rect x="1590.0" y="460.0" width="30" height="22" fill="#444"/>
+<circle cx="1634.0" cy="472.0" r="13" fill="#d62828"/><text x="1634.0" y="477.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
+<text x="1120.0" y="500.0" font-size="13" fill="#555">南（栏杆 / 遮阳网）</text><text x="1120.0" y="158.0" font-size="13" fill="#555">北墙</text>
+<text x="1106.0" y="320.0" font-size="13" fill="#555" text-anchor="end">西/侧墙</text>
+<text x="1060" y="546" font-size="20" font-weight="bold">编号说明</text>
+<circle cx="1074" cy="576" r="13" fill="#d62828"/><text x="1074" y="581" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
+<text x="1096" y="581" font-size="15" font-weight="bold">F22 电子盒</text>
+<text x="1220" y="581" font-size="13.5" fill="#333">上层靠后居中，木条垫高 4 cm；内装 ESP32-S3、DS3231、MOS、板载继电器。线全部从盒底 PG7 出</text>
+<circle cx="1074" cy="620" r="13" fill="#d62828"/><text x="1074" y="625" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
+<text x="1096" y="625" font-size="15" font-weight="bold">OV2640 相机</text>
+<text x="1220" y="625" font-size="13.5" fill="#333">挂在上层板底、盒子正下方，下垂 5 cm，镜头朝南下方；20 cm 排线从盒底窄缝穿</text>
+<circle cx="1074" cy="664" r="13" fill="#d62828"/><text x="1074" y="669" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
+<text x="1096" y="669" font-size="15" font-weight="bold">灯带 ×2</text>
+<text x="1220" y="669" font-size="13.5" fill="#333">中层上方，盘的前半部，两条平行东西向，魔术贴吊在离地约 65 cm，灯面朝下</text>
+<circle cx="1074" cy="708" r="13" fill="#d62828"/><text x="1074" y="713" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+<text x="1096" y="713" font-size="15" font-weight="bold">BH1750 光照</text>
+<text x="1220" y="713" font-size="13.5" fill="#333">两盘中间 3 cm 缝里竖一根筷子，传感器朝上，高出土面约 10 cm</text>
+<circle cx="1074" cy="752" r="13" fill="#d62828"/><text x="1074" y="757" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
+<text x="1096" y="757" font-size="15" font-weight="bold">SHT31 温湿度</text>
+<text x="1220" y="757" font-size="13.5" fill="#333">右后立杆外侧，盘面上方 ~20 cm，倒扣白色杯子遮光，离水箱/盒子/充电宝都远</text>
+<circle cx="1074" cy="796" r="13" fill="#d62828"/><text x="1074" y="801" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
+<text x="1096" y="801" font-size="15" font-weight="bold">土壤探头 1</text>
+<text x="1220" y="801" font-size="13.5" fill="#333">豌豆苗盘前排中间格，竖直插，白线以上露出并防水</text>
+<circle cx="1074" cy="840" r="13" fill="#d62828"/><text x="1074" y="845" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
+<text x="1096" y="845" font-size="15" font-weight="bold">土壤探头 2</text>
+<text x="1220" y="845" font-size="13.5" fill="#333">萝卜苗盘前排中间格，同上</text>
+<circle cx="1074" cy="884" r="13" fill="#d62828"/><text x="1074" y="889" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">8</text>
+<text x="1096" y="889" font-size="15" font-weight="bold">USB 水泵</text>
+<text x="1220" y="889" font-size="13.5" fill="#333">水箱瓶底，出水口朝上</text>
+<circle cx="1074" cy="928" r="13" fill="#d62828"/><text x="1074" y="933" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">9</text>
+<text x="1096" y="933" font-size="15" font-weight="bold">饮料瓶水箱</text>
+<text x="1220" y="933" font-size="13.5" fill="#333">下层左后，瓶口留出管和线，液面必须低于盘底</text>
+<circle cx="1074" cy="972" r="13" fill="#0ea5e9"/><text x="1074" y="977" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">10</text>
+<text x="1096" y="977" font-size="15" font-weight="bold">水管</text>
+<text x="1220" y="977" font-size="13.5" fill="#333">沿左后立杆上去，后沿到 T 三通，分两路到后排滴头</text>
+<circle cx="1074" cy="1016" r="13" fill="#d62828"/><text x="1074" y="1021" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">11</text>
+<text x="1096" y="1021" font-size="15" font-weight="bold">充电宝</text>
+<text x="1220" y="1021" font-size="13.5" fill="#333">上层前右，离盒子 ≥5 cm；线进盒底 PG7</text>
+<circle cx="1074" cy="1060" r="13" fill="#d62828"/><text x="1074" y="1065" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">12</text>
+<text x="1096" y="1065" font-size="15" font-weight="bold">分线点</text>
+<text x="1220" y="1065" font-size="13.5" fill="#333">右后立杆，中层盘面上方 ~9 cm，3V3/GND/SDA/SCL 在这里分支</text>
+<circle cx="1074" cy="1104" r="13" fill="#d62828"/><text x="1074" y="1109" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
+<text x="1096" y="1109" font-size="15" font-weight="bold">Action 5 Pro</text>
+<text x="1220" y="1109" font-size="13.5" fill="#333">右前立杆外，鹅颈伸出，只拍延时</text>
+</svg>
