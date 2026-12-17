@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vibe planting 测试工作台</title>
+<style>
+:root{
+  --mist:#E4E9E1; --panel:#F3F5F0; --moss:#1F2B23; --moss-2:#55625A;
+  --sprout:#4F8A34; --water:#2D6E8E; --coir:#8A5A3B; --amber:#B9781A; --red:#B23A2E;
+  --line:#C9D1C5;
+  font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--moss); background:var(--mist);
+}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.5}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:20px 28px 8px}
+h1{font-size:22px;font-weight:600;margin:0;letter-spacing:.02em}
+#clock{color:var(--moss-2);font-size:14px}
+#conn{margin-left:auto;font-size:14px;display:flex;gap:8px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--moss-2);display:inline-block}
+.dot.ok{background:var(--sprout)} .dot.bad{background:var(--red)} .dot.wait{background:var(--amber)}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:20px;padding:12px 28px 32px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+h2{font-size:15px;font-weight:600;margin:0 0 10px;color:var(--moss)}
+/* 相机：页面的主角 */
+#cam{grid-row:span 2;padding:0;overflow:hidden;display:flex;flex-direction:column;background:var(--moss);border-color:var(--moss)}
+#camview{position:relative;aspect-ratio:4/3;background:#2a372e;display:flex;align-items:center;justify-content:center}
+#camview img{width:100%;height:100%;object-fit:contain;display:block}
+#camview .empty{color:#B8C4BB;font-size:14px;padding:24px;text-align:center}
+#stamp{position:absolute;left:14px;bottom:12px;color:#EEF3EC;font-size:13px;background:rgba(31,43,35,.72);padding:4px 10px;border-radius:3px}
+#camctl{display:flex;gap:10px;align-items:center;padding:12px 16px;color:#DDE5DC;font-size:13px;flex-wrap:wrap}
+#camctl .hint{margin-left:auto;color:#A9B6AC}
+button{font:inherit;font-size:14px;border-radius:4px;border:1px solid var(--moss);background:var(--panel);color:var(--moss);padding:6px 14px;cursor:pointer}
+button:hover{background:#fff}
+button:disabled{opacity:.5;cursor:progress}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+#cam button{background:#E8EFE6;border-color:#E8EFE6}
+/* 读数 */
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+dt{color:var(--moss-2)} dd{margin:0;text-align:right}
+dd.big{font-size:20px;font-weight:600}
+.warn{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--amber);background:#F6EEDD;font-size:13px}
+.warn:empty{display:none}
+/* 手动操作 */
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+input,select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--moss)}
+input[type=number]{width:80px}
+.btn-water{border-color:var(--water);color:var(--water)}
+.note{font-size:12px;color:var(--moss-2);margin:6px 0 0}
+#actmsg{font-size:13px;min-height:1.5em;margin-top:6px}
+/* 下半部分 */
+.wide{grid-column:1/-1}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+svg{width:100%;height:180px;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--moss-2);border-bottom:1px solid var(--line);padding:4px 6px}
+td{border-bottom:1px solid #DCE2D8;padding:5px 6px;vertical-align:top}
+td[class^="st-"]{white-space:nowrap}
+.st-done{color:var(--sprout)} .st-failed{color:var(--red)} .st-pending,.st-delivered{color:var(--amber)}
+pre{margin:0;font-size:12px;white-space:pre-wrap;word-break:break-all;background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px;max-height:260px;overflow:auto}
+.scroll{max-height:320px;overflow:auto}
+/* token 弹层 */
+#gate{position:fixed;inset:0;background:rgba(31,43,35,.55);display:none;align-items:center;justify-content:center;padding:20px}
+#gate.show{display:flex}
+#gate form{background:var(--panel);padding:22px;border-radius:6px;max-width:420px;width:100%}
+#gate input{width:100%;margin:10px 0}
+@media (max-width:860px){main{grid-template-columns:1fr;padding:12px}#cam{grid-row:auto}.split{grid-template-columns:1fr}header{padding:16px 12px 4px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Vibe planting 测试工作台</h1>
+  <span id="clock" class="num"></span>
+  <span id="conn"><span class="dot" id="conndot"></span><span id="conntext">连接中</span>
+    <button type="button" id="tokbtn" style="padding:2px 10px;font-size:12px">换 token</button></span>
+</header>
+
+<main>
+  <section id="cam" aria-label="相机">
+    <div id="camview"><div class="empty">还没有照片。点"拍一张"让设备拍照。</div><span id="stamp" hidden></span></div>
+    <div id="camctl">
+      <button type="button" id="snapbtn">拍一张</button>
+      <select id="photosel" aria-label="历史照片"></select>
+      <span class="hint" id="camhint"></span>
+    </div>
+  </section>
+
+  <section aria-label="设备状态">
+    <h2>设备</h2>
+    <dl class="num" id="status"></dl>
+    <p class="warn" id="warns"></p>
+  </section>
+
+  <section aria-label="手动操作">
+    <h2>手动操作</h2>
+    <div class="row">
+      <button type="button" data-light="on">开灯</button>
+      <button type="button" data-light="off">关灯</button>
+      <label>持续 <input type="number" id="lightmin" value="10" min="1" max="600"> 分钟</label>
+    </div>
+    <div class="row">
+      <label>浇水 <input type="number" id="waterml" value="10" min="1" max="200"> ml</label>
+      <button type="button" class="btn-water" id="waterbtn">浇水</button>
+    </div>
+    <p class="note">只在 T0 之前测试用。这里发出的命令会记成"人工（工作台）"。T0 之后由 Grok 决定，人不再操作。</p>
+    <div id="actmsg" role="status"></div>
+  </section>
+
+  <section class="wide" aria-label="遥测曲线">
+    <div class="row" style="justify-content:space-between;margin:0">
+      <h2 style="margin:0">遥测曲线</h2>
+      <label>字段 <select id="field"></select></label>
+    </div>
+    <svg id="chart" role="img" aria-label="遥测曲线"></svg>
+    <p class="note num" id="chartnote"></p>
+  </section>
+
+  <section class="wide split">
+    <div>
+      <h2>最近的命令</h2>
+      <div class="scroll"><table><thead><tr><th>#</th><th>时间</th><th>命令</th><th>状态</th><th>结果</th></tr></thead><tbody id="cmds"></tbody></table></div>
+    </div>
+    <div>
+      <h2>Grok 的日志</h2>
+      <div class="scroll"><table><thead><tr><th>时间</th><th>类型</th><th>内容</th></tr></thead><tbody id="logs"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="wide" aria-label="当前计划">
+    <h2 id="planh">当前计划</h2>
+    <p id="plansum" class="num" style="margin:0 0 10px;font-size:14px"></p>
+    <details><summary style="cursor:pointer;font-size:13px;color:var(--moss-2)">原始 JSON</summary><pre id="plan" class="num" style="margin-top:8px"></pre></details>
+  </section>
+</main>
+
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateh">
+  <form id="gateform">
+    <h2 id="gateh">输入 token</h2>
+    <p class="note">用 relay 的 bot token（在 Mac 的 ~/vibe-relay-tokens.txt 里）。只存在这台电脑的浏览器里。</p>
+    <input id="tokin" type="password" autocomplete="off" required>
+    <button type="submit">保存并连接</button>
+  </form>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let TOKEN = localStorage.getItem("vp_token") || "";
+let photoURL = null, shownPhoto = null, chartRows = [];
+
+const cst = iso => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return d.toLocaleString("zh-CN", {timeZone:"Asia/Shanghai", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false});
+};
+const ago = iso => {
+  if (!iso) return null;
+  const s = (Date.now() - new Date(iso)) / 1000;
+  return s < 60 ? `${Math.round(s)} 秒前` : s < 3600 ? `${Math.round(s/60)} 分钟前` : `${(s/3600).toFixed(1)} 小时前`;
+};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function api(path, opt = {}) {
+  const r = await fetch(path, {...opt, headers:{"Authorization":"Bearer " + TOKEN, ...(opt.body ? {"Content-Type":"application/json"} : {}), ...(opt.headers||{})}});
+  if (r.status === 401) { showGate(); throw new Error("token 不对"); }
+  if (!r.ok) throw new Error(`${path} 返回 ${r.status}`);
+  return r;
+}
+const getJSON = p => api(p).then(r => r.json());
+
+function setConn(kind, text){ $("#conndot").className = "dot " + kind; $("#conntext").textContent = text; }
+function showGate(){ $("#gate").classList.add("show"); $("#tokin").focus(); }
+$("#tokbtn").onclick = showGate;
+$("#gateform").onsubmit = e => { e.preventDefault(); TOKEN = $("#tokin").value.trim(); localStorage.setItem("vp_token", TOKEN); $("#gate").classList.remove("show"); refresh(); };
+
+async function showPhoto(name) {
+  if (!name || name === shownPhoto) return;
+  const blob = await (await api("/api/photos/" + name)).blob();
+  if (photoURL) URL.revokeObjectURL(photoURL);
+  photoURL = URL.createObjectURL(blob);
+  $("#camview").innerHTML = `<img alt="设备拍到的画面" src="${photoURL}"><span id="stamp"></span>`;
+  shownPhoto = name;
+}
+
+function renderStatus(s) {
+  const t = s.telemetry;
+  const age = t ? (Date.now() - new Date(t.ts)) / 60000 : null;
+  const warns = [];
+  if (!t) { setConn("wait", "还没有遥测"); }
+  else if (age > 10) { setConn("bad", `离线 ${ago(t.ts)}`); warns.push(`设备已经 ${ago(t.ts).replace("前","")}没上报了。检查板子是否插电、热点是否开着。`); }
+  else setConn("ok", `在线，${ago(t.ts)}上报`);
+  const rows = t ? [
+    ["固件", t.fw], ["信号", t.rssi != null ? `${t.rssi} dBm` : "—"],
+    ["运行时长", t.uptime_s != null ? `${(t.uptime_s/3600).toFixed(1)} 小时` : "—"],
+    ["相机", t.cam_ok === false ? "异常" : t.cam_ok ? "正常" : "—"],
+    ["灯", t.light_on ?? t.sim_light ?? "—"],
+    ["气温", t.temp_c != null ? `${t.temp_c} °C` : "—"], ["空气湿度", t.rh_pct ?? t.rh ?? "—"],
+    ["光照", t.lux != null ? `${t.lux} lx` : "—"],
+    ["土壤 1 / 2", (t.soil1_raw ?? "—") + " / " + (t.soil2_raw ?? "—")],
+    ["今日水泵", t.pump_today_ms != null ? `${(t.pump_today_ms/1000).toFixed(1)} 秒` : "—"],
+    ["计划版本", `设备 ${t.plan_version ?? "—"} / 最新 ${s.plan.version}`],
+  ] : [];
+  $("#status").innerHTML = rows.map(([k,v]) => `<dt>${k}</dt><dd>${esc(v === true ? "开" : v === false ? "关" : v)}</dd>`).join("");
+  const pending = s.recent_commands.filter(c => c.status === "pending" || c.status === "delivered");
+  if (pending.length) warns.push(`${pending.length} 条命令还在排队：#${pending.map(c=>c.id).join("、#")}`);
+  $("#warns").textContent = warns.join(" ");
+}
+
+function renderCmds(list) {
+  $("#cmds").innerHTML = list.map(c => {
+    const cmd = {...c.command}; const src = cmd.source; delete cmd.reason; delete cmd.source;
+    const r = c.result ? (c.result.detail || JSON.stringify(c.result)) : "";
+    return `<tr><td class="num">${c.id}</td><td class="num">${cst(c.ts)}</td><td>${esc(JSON.stringify(cmd))}${src ? `<br><small>${esc(src === "dashboard" ? "人工（工作台）" : src)}</small>` : ""}</td><td class="st-${c.status}">${({pending:"排队",delivered:"已取走",done:"完成",failed:"失败"})[c.status] || c.status}</td><td>${esc(r)}</td></tr>`;
+  }).join("") || `<tr><td colspan="5">还没有命令。</td></tr>`;
+}
+
+function renderLogs(list) {
+  $("#logs").innerHTML = list.slice(0, 30).map(l => {
+    const text = l.summary ? [l.summary, l.decision && "决定：" + l.decision, l.reason && "理由：" + l.reason].filter(Boolean).join("<br>") : esc(l.text || JSON.stringify(l));
+    return `<tr><td class="num">${cst(l.ts)}</td><td>${esc(l.kind || "")}</td><td>${l.summary ? text.split("<br>").map(esc).join("<br>") : text}</td></tr>`;
+  }).join("") || `<tr><td colspan="3">Grok 还没写日志。</td></tr>`;
+}
+
+function renderChart() {
+  const f = $("#field").value, svg = $("#chart");
+  let pts = chartRows.filter(r => typeof r[f] === "number").map(r => [new Date(r.ts).getTime(), r[f]]);
+  if (pts.length > 1 && pts.at(-1)[0] - pts[0][0] < 60000) pts = pts.map((p, i) => [i, p[1], p[0]]);  // 时间太集中时按序号排开
+  if (pts.length < 2) { svg.innerHTML = `<text x="12" y="30" fill="#55625A" font-size="13">数据太少，至少要两个点。</text>`; $("#chartnote").textContent = ""; return; }
+  const W = svg.clientWidth || 800, H = 180, P = 34;
+  const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs); let y0 = Math.min(...ys), y1 = Math.max(...ys);
+  if (y0 === y1) { y0 -= 1; y1 += 1; }
+  const X = x => P + (x - x0) / (x1 - x0 || 1) * (W - P - 8), Y = y => H - 20 - (y - y0) / (y1 - y0) * (H - 36);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const d = pts.map((p,i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+  svg.innerHTML =
+    `<line x1="${P}" y1="${Y(y0)}" x2="${W-8}" y2="${Y(y0)}" stroke="#C9D1C5"/>` +
+    `<line x1="${P}" y1="${Y(y1)}" x2="${W-8}" y2="${Y(y1)}" stroke="#C9D1C5" stroke-dasharray="3 4"/>` +
+    `<text x="4" y="${Y(y1)+4}" font-size="11" fill="#55625A">${+y1.toFixed(2)}</text>` +
+    `<text x="4" y="${Y(y0)+4}" font-size="11" fill="#55625A">${+y0.toFixed(2)}</text>` +
+    `<path d="${d}" fill="none" stroke="#2D6E8E" stroke-width="2" stroke-linejoin="round"/>` +
+    `<circle cx="${X(xs.at(-1))}" cy="${Y(ys.at(-1))}" r="4" fill="#2D6E8E"/>`;
+  const t0 = pts[0][2] ?? pts[0][0], t1 = pts.at(-1)[2] ?? pts.at(-1)[0];
+  $("#chartnote").textContent = `${pts.length} 个点，${cst(new Date(t0).toISOString())} 到 ${cst(new Date(t1).toISOString())}，最新 ${ys.at(-1)}`;
+}
+
+async function refresh() {
+  if (!TOKEN) return showGate();
+  try {
+    const [s, tel, photos, logs] = await Promise.all([getJSON("/api/state"), getJSON("/api/telemetry?limit=500"), getJSON("/api/photos"), getJSON("/api/log")]);
+    renderStatus(s); renderCmds(s.recent_commands); renderLogs(logs);
+    $("#planh").textContent = `当前计划 v${s.plan.version}` + (s.plan.ts ? `（${cst(s.plan.ts)} 写入）` : "");
+    const pl = s.plan.plan;
+    $("#plan").textContent = pl ? JSON.stringify(pl, null, 2) : "还没有计划。";
+    $("#plansum").innerHTML = !pl ? "还没有计划。" : [
+      Array.isArray(pl.light) && "补光：" + (pl.light.length ? pl.light.map(w => w.join("–")).join("，") : "不开灯"),
+      Array.isArray(pl.water) && "定时浇水：" + (pl.water.length ? pl.water.map(w => `${w.at} 浇 ${w.ml} ml`).join("，") : "无"),
+      pl.reason && "理由：" + pl.reason,
+    ].filter(Boolean).map(esc).join("<br>") || "格式不是 schema 1，看下面的原始 JSON。";
+    chartRows = tel.slice().reverse();
+    const fields = [...new Set(chartRows.flatMap(r => Object.keys(r).filter(k => typeof r[k] === "number")))];
+    const cur = $("#field").value || (fields.includes("soil1_raw") ? "soil1_raw" : "rssi");
+    $("#field").innerHTML = fields.map(k => `<option ${k===cur?"selected":""}>${k}</option>`).join("");
+    renderChart();
+    const sel = $("#photosel"), keep = sel.value;
+    sel.innerHTML = photos.map((p,i) => `<option value="${p.url.split("/").pop()}">${i===0?"最新：":""}${cst(p.ts)}（${Math.round(p.bytes/1024)} KB）</option>`).join("");
+    if (keep && photos.some(p => p.url.endsWith(keep)) && keep !== photos[0]?.url.split("/").pop() && sel.dataset.pinned === "1") sel.value = keep;
+    else sel.dataset.pinned = "0";
+    if (photos.length) {
+      await showPhoto(sel.value);
+      const p = photos.find(p => p.url.endsWith(sel.value));
+      const st = document.getElementById("stamp"); if (st && p) { st.textContent = `拍摄于 ${cst(p.ts)}（${ago(p.ts)}）`; st.hidden = false; }
+    }
+    $("#camhint").textContent = `${photos.length} 张照片，每 15 秒自动刷新`;
+  } catch (e) { setConn("bad", e.message); }
+}
+$("#photosel").onchange = () => { $("#photosel").dataset.pinned = $("#photosel").selectedIndex ? "1" : "0"; refresh(); };
+$("#field").onchange = renderChart;
+addEventListener("resize", renderChart);
+
+async function send(body, label) {
+  const btns = document.querySelectorAll("button"); btns.forEach(b => b.disabled = true);
+  $("#actmsg").textContent = `${label}：已发出，等设备执行…`;
+  try {
+    const r = await (await api("/api/command", {method:"POST", body:JSON.stringify({...body, source:"dashboard", reason:"测试工作台手动操作"})})).json();
+    for (let i = 0; i < 18; i++) {
+      await new Promise(res => setTimeout(res, 2500));
+      const c = (await getJSON("/api/state")).recent_commands.find(c => c.id === r.id);
+      if (c && (c.status === "done" || c.status === "failed")) {
+        $("#actmsg").textContent = `${label}（#${r.id}）${c.status === "done" ? "完成" : "失败"}：${c.result?.detail ?? ""}`;
+        if (body.action === "photo") $("#photosel").dataset.pinned = "0";
+        return refresh();
+      }
+    }
+    $("#actmsg").textContent = `${label}（#${r.id}）45 秒内设备没回应，命令还在排队，设备上线后会执行。`;
+  } catch (e) { $("#actmsg").textContent = `${label}没发出去：${e.message}`; }
+  finally { btns.forEach(b => b.disabled = false); refresh(); }
+}
+$("#snapbtn").onclick = () => send({action:"photo"}, "拍照");
+document.querySelectorAll("[data-light]").forEach(b => b.onclick = () => {
+  const on = b.dataset.light === "on", m = +$("#lightmin").value || 10;
+  send({action:"light", on, minutes:m}, on ? `开灯 ${m} 分钟` : `关灯 ${m} 分钟`);
+});
+$("#waterbtn").onclick = () => {
+  const ml = +$("#waterml").value;
+  if (!(ml > 0)) return $("#actmsg").textContent = "浇水量要大于 0。";
+  if (confirm(`真的浇 ${ml} ml 吗？两盆会一起浇。`)) send({action:"water", ml}, `浇水 ${ml} ml`);
+};
+
+setInterval(() => $("#clock").textContent = "北京时间 " + new Date().toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false}), 1000);
+refresh(); setInterval(refresh, 15000);
+</script>
+</body>
+</html>

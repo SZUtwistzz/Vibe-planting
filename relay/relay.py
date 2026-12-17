@@ -141,6 +141,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
         p, qs = u.path, parse_qs(u.query)
+        if p in ("/", "/dash"):
+            data = (Path(__file__).resolve().parent / "dashboard.html").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if p == "/health":
             return self.send_json(200, {"ok": True, "ts": now_iso()})
         if p == "/api/plan":

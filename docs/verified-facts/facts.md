@@ -16,6 +16,7 @@
 | 10 | 2026-12-14 | `BH1750（GY-302，0x23）` 与 `SHT31 红板（0x44）` 经 170 孔迷你面包板并联到 `PIN_I2C_SDA / PIN_I2C_SCL`（3.3 V 供电）实测通过：`smoke_test` 识别 `SHT31=1 BH1750=1`，室内读数 `26.30–26.40 °C, 45.7–46.1 %RH`；SHT31 红板背面 `2.4V-2.5V` 为丝印误印，3.3 V 正常 | 队友 | `firmware/smoke_test` 串口输出，接法见 `docs/playbook/02-wiring-and-breadboard.md` |
 | 11 | 2026-12-14 | 电容土壤传感器 `HW-390 V2.0.0` 接普中板 `PIN_SOIL_2`（无板载上下拉）浸水 ADC 原始值稳定为 `1483–1495`；接 `PIN_SOIL_1`（板上复用 TF 卡 `SD_CS`，带 `RP1` 10K 上拉到 3.3 V）时因探头峰值检波高阻输出被恒定拉死在满量程 `4095`，不能直连第 1 路探头 | 队友 | `firmware/smoke_test` 对比实测（`#1=4095 #2=1483~1495`）+ 普中原理图核对 |
 | 12 | 2026-12-14 | 首颗到货的 `ZX-517` MOS 模块控制孔（`TRIG/PWM`、`GND`）出厂未焊排针；改用普中板载 5 V 继电器（`PIN_LIGHT_MOS` 连 `J5` 的 `REL`，绿端子 `P2` 的 `COM/NO` 串入外部 5 V 正极）实测首次可点亮 5 V USB 植物灯带，后续关断再开未亮（待复测排查充电宝空载休眠或压线接触） | 队友 | `firmware/smoke_test` 命令 `l` 实物测试 |
+| 13 | 2026-12-14 | Grok bot 在自己的云电脑上装好 `bot/vibe.py` 并跑通 state / snap / photo / log；它能下载并描述 OV2640 照片。试运行中 ESP32 WiFi 掉线约 14 min 后自动恢复（`uptime_s` 连续，未重启），掉线期间排队的拍照命令 #7 在恢复后自动执行 | Grok bot / young | Grok 试运行回报，relay 日志 id 3 |
 
 ## 待测（测完移到上表）
 - 水泵流量 ml/s（冒烟测试第 3 项）
