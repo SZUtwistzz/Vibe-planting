@@ -15,6 +15,8 @@ import re
 import sqlite3
 import threading
 import time
+import traceback
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -35,10 +37,16 @@ def now_iso():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+@contextmanager
 def db():
+    """提交（或出错回滚）后立刻关闭。sqlite3 自己的 with 不关连接，会一直占着文件句柄。"""
     conn = sqlite3.connect(DATA_DIR / "relay.db", check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    return conn
+    try:
+        with conn:
+            yield conn
+    finally:
+        conn.close()
 
 
 def init_db():
@@ -86,7 +94,8 @@ def cmd_dict(r):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "vibe-relay/0.1"
+    server_version = "vibe-relay/0.2"
+    timeout = 30   # 手机网络断掉的半开连接到点释放，不然线程和句柄越积越多
 
     # ---------- helpers ----------
     def send_json(self, code, obj):
@@ -137,8 +146,27 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         print(f"{now_iso()} {self.client_address[0]} {fmt % args}", flush=True)
 
-    # ---------- routes ----------
+    def handle_route(self, fn):
+        """出错时回 500 并把原因打进日志，而不是直接断开连接。"""
+        try:
+            fn()
+        except (ConnectionError, TimeoutError):
+            raise
+        except Exception as e:
+            traceback.print_exc()
+            self.send_json(500, {"error": f"internal: {type(e).__name__}"})
+
     def do_GET(self):
+        self.handle_route(self.route_get)
+
+    def do_POST(self):
+        self.handle_route(self.route_post)
+
+    def do_PUT(self):
+        self.handle_route(self.route_put)
+
+    # ---------- routes ----------
+    def route_get(self):
         u = urlparse(self.path)
         p, qs = u.path, parse_qs(u.query)
         if p in ("/", "/dash"):
@@ -217,7 +245,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(200, [{"ts": r["ts"], **json.loads(r["body"])} for r in rows])
         self.send_json(404, {"error": "not found"})
 
-    def do_POST(self):
+    def route_post(self):
         p = urlparse(self.path).path
         if p == "/api/telemetry":
             if not self.need("device"):
@@ -270,7 +298,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(200, {"ok": True, "id": i})
         self.send_json(404, {"error": "not found"})
 
-    def do_PUT(self):
+    def route_put(self):
         if urlparse(self.path).path != "/api/plan":
             return self.send_json(404, {"error": "not found"})
         if not self.need("bot"):
