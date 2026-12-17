@@ -28,7 +28,7 @@
 #define CAM_PIN_HREF    7   // OV_HREF  -> IO7
 #define CAM_PIN_PCLK   13   // OV_PCLK  -> IO13
 
-// 采集参数（8MHz 抗干扰最稳，减少横条纹与丢帧；稳定后可按需改 SVGA/XGA）
+// 采集参数（8MHz 抗干扰最稳；定机位推荐 XGA 1024x768 + 画质 8，最高支持 UXGA 1600x1200）
 #define CAM_XCLK_FREQ_HZ  8000000
-#define CAM_FRAME_SIZE    FRAMESIZE_VGA   // 640x480；测通后可改回 SVGA/XGA/UXGA
-#define CAM_JPEG_QUALITY  12              // 0-63，越小画质越高
+#define CAM_FRAME_SIZE    FRAMESIZE_XGA   // 1024x768；兼顾看清 5cm 刻度尺、发芽数与秒传速度
+#define CAM_JPEG_QUALITY  8               // 0-63，越小画质越高（8-10 细节最清晰）
