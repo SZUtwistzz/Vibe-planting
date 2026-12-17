@@ -21,6 +21,7 @@
 
 static const uint32_t TELEMETRY_MS = 30000;
 static const uint32_t COMMAND_MS   = 10000;
+static const int PHOTO_TRIES = 3;
 static const uint32_t PHOTO_MS     = 300000;
 static const uint32_t LIGHT_DEFAULT_MIN = 60;
 static const uint32_t LIGHT_MAX_MIN     = 24 * 60;
@@ -192,7 +193,11 @@ static bool sendPhoto() {
   if (!fb) { Serial.println("[cam] capture FAILED"); return false; }
   Serial.printf("[cam] %ux%u %u bytes q=%d\n", fb->width, fb->height, fb->len, camQuality);
   String resp;
-  int code = request("POST", "/api/photo", fb->buf, fb->len, "image/jpeg", &resp);
+  int code = 0;
+  for (int i = 0; i < PHOTO_TRIES && code != 200; i++) {   // 热点上行不稳，照片大，常传到一半断掉
+    if (i) delay(1500);
+    code = request("POST", "/api/photo", fb->buf, fb->len, "image/jpeg", &resp);
+  }
   esp_camera_fb_return(fb);
   if (code != 200) return false;
   JsonDocument d;
