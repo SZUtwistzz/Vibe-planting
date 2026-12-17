@@ -28,6 +28,7 @@
 - [decisions/0002-cloud-relay.md](decisions/0002-cloud-relay.md) —— 云端中转放哪（已接受：腾讯云）
 - [decisions/0003-ads1115-and-actuator-wiring.md](decisions/0003-ads1115-and-actuator-wiring.md) —— 采用 ADS1115 采集土壤湿度与混合执行器接线方案
 - [decisions/0004-pump-bench-firmware.md](decisions/0004-pump-bench-firmware.md) —— 扬程测试用单独的台架固件，正式上限不变
+- [decisions/0006-anomaly-wake.md](decisions/0006-anomaly-wake.md) —— 服务器比对异常、webhook 叫醒 bot，与 bot 自己的监控互补
 
 ## Logs
 - [logs/README.md](logs/README.md) —— 种植日志规则
