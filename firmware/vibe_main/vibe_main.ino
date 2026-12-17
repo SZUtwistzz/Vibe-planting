@@ -39,6 +39,7 @@ static uint32_t pumpDay = 0;       // yyyymmdd（北京时间），0 = 还没对
 static uint32_t okCount = 0, failCount = 0;
 static uint32_t lastTel = 0, lastCmd = 0, lastPhoto = 0;
 static String lastPhotoUrl;
+static int camQuality = CAM_JPEG_QUALITY;
 
 // ---------- 执行器 ----------
 
@@ -168,14 +169,28 @@ static void sendTelemetry() {
   postJson("/api/telemetry", d);
 }
 
+// 画面噪点多时 JPEG 会超过帧缓冲（cam_hal: FB-OVF），一直拿不到图。失败就降一档画质重试。
+static camera_fb_t* captureFresh() {
+  static const int steps[] = {CAM_JPEG_QUALITY, 16, 25, 40};
+  sensor_t* sen = esp_camera_sensor_get();
+  for (int q : steps) {
+    camQuality = q;
+    if (sen) sen->set_quality(sen, q);
+    // 单缓冲里可能是上次抓拍后留下的旧帧，先丢掉再拍
+    camera_fb_t* fb = esp_camera_fb_get();
+    if (fb) { esp_camera_fb_return(fb); fb = esp_camera_fb_get(); }
+    if (fb) return fb;
+    Serial.printf("[cam] q=%d 没拿到图\n", q);
+  }
+  return nullptr;
+}
+
 static bool sendPhoto() {
   lastPhotoUrl = "";
   if (!camOk) return false;
-  // 单缓冲里是上次抓拍后留下的旧帧，先丢掉再拍
-  camera_fb_t* fb = esp_camera_fb_get();
-  if (fb) esp_camera_fb_return(fb);
-  fb = esp_camera_fb_get();
+  camera_fb_t* fb = captureFresh();
   if (!fb) { Serial.println("[cam] capture FAILED"); return false; }
+  Serial.printf("[cam] %ux%u %u bytes q=%d\n", fb->width, fb->height, fb->len, camQuality);
   String resp;
   int code = request("POST", "/api/photo", fb->buf, fb->len, "image/jpeg", &resp);
   esp_camera_fb_return(fb);
