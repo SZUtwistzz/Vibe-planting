@@ -39,6 +39,7 @@
 | bot | `POST /api/log` | 写决策理由 |
 
 链路自检：`python3 relay/e2e_check.py http://<host>:8000 <device_token> <bot_token>`。
+正式主固件：`firmware/vibe_main/`（v0.1 执行即时命令、上报真实传感器；计划执行和掉线缓存还没实现）。
 ESP32 侧最小链路固件：`firmware/link_test/`（命令只模拟执行，不驱动水泵和灯）。
 
 ## 已知缺口

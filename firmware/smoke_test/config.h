@@ -43,3 +43,7 @@
 // 安全硬上限（bot 无法越过）
 #define PUMP_MAX_RUN_MS        3000UL  // 单次最长运行
 #define PUMP_DAILY_MAX_MS     60000UL  // 每日累计上限，按实测流量换算成 ml 后再调
+
+// 【假设，未实测】ml 换算成运行时间用；按 docs/playbook/05-water-path.md 量出真实 ml/s 后改这里。
+// 它只影响换算，不影响上面两个硬上限。
+#define PUMP_ML_PER_S_ASSUMED  5.0f
