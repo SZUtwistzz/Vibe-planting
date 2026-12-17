@@ -18,6 +18,8 @@
 | 12 | 2026-12-14 | 首颗到货的 `ZX-517` MOS 模块控制孔（`TRIG/PWM`、`GND`）出厂未焊排针；改用普中板载 5 V 继电器（`PIN_LIGHT_MOS` 连 `J5` 的 `REL`，绿端子 `P2` 的 `COM/NO` 串入外部 5 V 正极）实测首次可点亮 5 V USB 植物灯带，后续关断再开未亮（待复测排查充电宝空载休眠或压线接触） | 队友 | `firmware/smoke_test` 命令 `l` 实物测试 |
 | 13 | 2026-12-14 | Grok bot 在自己的云电脑上装好 `bot/vibe.py` 并跑通 state / snap / photo / log；它能下载并描述 OV2640 照片。试运行中 ESP32 WiFi 掉线约 14 min 后自动恢复（`uptime_s` 连续，未重启），掉线期间排队的拍照命令 #7 在恢复后自动执行 | Grok bot / young | Grok 试运行回报，relay 日志 id 3 |
 | 14 | 2026-12-17 | USB 潜水泵最大扬程约 120 cm（水管垂直提起，水最多升到这个高度；高于上架所需的约 40 cm）。从空管开泵到水位稳定在约 120 cm 约需 9 s。40 cm 处的流量还没测 | young | `firmware/pump_bench` 连续运行，目测水管内水位，young 口头报告 |
+| 15 | 2026-12-17 | relay v0.1 的 SQLite 连接用完不关，连续运行 3 天后占满 1024 个文件句柄（其中 1014 个是 `relay.db`），带 token 的接口全部被断开，`/health` 仍为 200。v0.2 修复后 150 次请求句柄数保持 4 个 | young / Claude（远程会话） | 服务器 `/proc/<pid>/fd` 与 `journalctl`（`unable to open database file`） |
+| 16 | 2026-12-17 | `vibe_main` 经 relay 端到端可用：真实传感器遥测、拍照、开关灯（BH1750 0 → 40–44 lux，到时自动关）、水泵 3 s 命令 ack；Grok bot 按 young 的 prompt 完成同样操作（命令 #18–#21）。定时 / 事件自主唤醒还没证明，水泵出水量未测 | young / Claude / Grok bot | relay 命令与遥测记录 |
 
 ## 待测（测完移到上表）
 - 水泵流量 ml/s（冒烟测试第 3 项）
