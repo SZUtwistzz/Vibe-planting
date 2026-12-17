@@ -13,7 +13,7 @@
 - [playbook/02-wiring-and-breadboard.md](playbook/02-wiring-and-breadboard.md) —— 开发板接口定位与面包板接线指南
 - [playbook/03-full-rebuild-and-control-guide.md](playbook/03-full-rebuild-and-control-guide.md) —— 全套硬件重装与控制逻辑指南
 - [playbook/04-shelf-assembly.md](playbook/04-shelf-assembly.md) —— 上架安装：传感器、板子、水路的位置（含标注图）
-- [playbook/05-water-path.md](playbook/05-water-path.md) —— 浇水水路一步步搭建（扬程、查漏、分水、标线）
+- [playbook/05-water-path.md](playbook/05-water-path.md) —— 浇水水路：左盘打孔管滴灌 + 右盘底部浸灌，扬程测试、溢流口、调节
 
 ## Verified facts（实测事实）
 - [verified-facts/facts.md](verified-facts/facts.md) —— 实测事实表 + 待测清单
