@@ -19,6 +19,7 @@
 #include <sys/time.h>
 #include <esp_system.h>
 #include <esp_timer.h>
+#include <esp_task_wdt.h>
 #include <esp_camera.h>
 #include <Adafruit_SHT31.h>
 #include <BH1750.h>
@@ -30,11 +31,15 @@
 #include "secrets.h"
 
 static const char* FW_VERSION = "vibe_main-0.2";
+struct Plan;   // .ino 预处理会把函数原型插到文件前面，parsePlan(Plan&) 的原型需要先见到这个名字
 static const uint32_t TELEMETRY_MS = 30000;
 static const uint32_t COMMAND_MS   = 10000;
 static const int PHOTO_TRIES = 3;
 static const uint32_t PHOTO_MS     = 300000;
 static const uint32_t WIFI_RETRY_MS = 30000;
+static const uint32_t NET_RESTART_MS = 10UL * 60 * 1000;   // 这么久没有一次请求成功就重启（2026-12-18 热点断线后只能手动复位）
+static const uint32_t LOOP_WDT_MS    = 180000;             // 主循环这么久没喂狗就由看门狗重启
+static uint32_t lastOkMs = 0;
 static const uint32_t LIGHT_DEFAULT_MIN = 60;
 static const uint32_t LIGHT_MAX_MIN     = 24 * 60;
 static const uint16_t WATER_GRACE_MIN = 15;     // 计划浇水时刻过了多久以内还补浇（比如刚好重启）
@@ -380,6 +385,7 @@ static uint32_t runPump(uint32_t ms) {
   pumpTodayMs += ms;
   digitalWrite(PIN_PUMP_MOS, HIGH);
   Serial.printf("[pump] ON %lu ms\n", (unsigned long)ms);
+  esp_task_wdt_reset();
   delay(ms);
   digitalWrite(PIN_PUMP_MOS, LOW);
   esp_timer_stop(pumpOffTimer);
@@ -452,7 +458,8 @@ static int request(const char* method, const String& path, const uint8_t* body, 
   int code = http.sendRequest(method, (uint8_t*)body, len);
   if (out) *out = code > 0 ? http.getString() : "";
   http.end();
-  if (code == 200) { okCount++; httpFailStreak = 0; }
+  esp_task_wdt_reset();
+  if (code == 200) { okCount++; httpFailStreak = 0; lastOkMs = millis(); }
   else { failCount++; httpFailStreak++; }
   Serial.printf("[http] %s %s -> %d %lu ms\n", method, path.c_str(), code, (unsigned long)(millis() - t0));
   return code;
@@ -724,6 +731,15 @@ static const char* resetReasonStr(esp_reset_reason_t r) {
   }
 }
 
+// 计划里的灯按时间重新算，所以重启不丢灯；即时命令开的灯会丢，由 relay 叫醒 bot 补开
+static void restartFor(const char* why) {
+  String cause = String(why) + " wifi=" + (WiFi.status() == WL_CONNECTED) + " reason=" + wifiLostReason;
+  Serial.printf("[restart] %s\n", cause.c_str());
+  prefs.putString("why", cause);
+  delay(200);
+  ESP.restart();
+}
+
 // ---------- 主流程 ----------
 
 void setup() {
@@ -732,6 +748,13 @@ void setup() {
   Serial.begin(115200);
   delay(1000);
   Serial.printf("\n=== %s ===\n", FW_VERSION);
+
+  esp_task_wdt_config_t wdt = {};
+  wdt.timeout_ms = LOOP_WDT_MS;
+  wdt.idle_core_mask = 0;
+  wdt.trigger_panic = true;
+  if (esp_task_wdt_reconfigure(&wdt) != ESP_OK) esp_task_wdt_init(&wdt);
+  esp_task_wdt_add(NULL);
 
   esp_timer_create_args_t a = {};
   a.callback = pumpOff;
@@ -761,6 +784,8 @@ void setup() {
   esp_reset_reason_t rr = esp_reset_reason();
   JsonDocument det;
   det["fw"] = FW_VERSION; det["reset_reason"] = resetReasonStr(rr); det["boot_count"] = bootCount;
+  String why = prefs.getString("why", "");
+  if (why.length()) { det["restart_cause"] = why; prefs.remove("why"); }
   det["sht31"] = shtOk; det["bh1750"] = bhOk; det["ads1115"] = adsOk; det["camera"] = camOk; det["littlefs"] = fsOk;
   det["pump_today_ms"] = pumpTodayMs; det["plan_version"] = plan.version;
   det["cap_run_ms"] = PUMP_MAX_RUN_MS; det["cap_day_ms"] = PUMP_DAILY_MAX_MS;
@@ -771,9 +796,10 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.onEvent(onWifiEvent);
   WiFi.setAutoReconnect(true);
+  WiFi.setSleep(false);   // 手机热点上，省电模式容易被踢掉
   configTime(8 * 3600, 0, "ntp.aliyun.com", "ntp.tencent.com");
   beginWifi();
-  for (uint32_t t0 = millis(); WiFi.status() != WL_CONNECTED && millis() - t0 < 20000; delay(250)) {}
+  for (uint32_t t0 = millis(); WiFi.status() != WL_CONNECTED && millis() - t0 < 20000; delay(250)) esp_task_wdt_reset();
   handleWifi();
   if (WiFi.status() == WL_CONNECTED) {
     for (uint32_t t0 = millis(); !timeValid() && millis() - t0 < 5000; delay(200)) {}
@@ -782,6 +808,7 @@ void setup() {
     sendPhoto();
   }
   lastTel = lastPhoto = lastCmd = millis();
+  if (!lastOkMs) lastOkMs = millis();
 }
 
 void loop() {
@@ -793,6 +820,8 @@ void loop() {
   }
   tickLight();
   tickPlanWater();
+  esp_task_wdt_reset();
+  if (millis() - lastOkMs > NET_RESTART_MS) restartFor("no_ok_10min");
   handleWifi();
   uint32_t now = millis();
   bool online = WiFi.status() == WL_CONNECTED;
