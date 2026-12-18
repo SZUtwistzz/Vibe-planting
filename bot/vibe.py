@@ -25,6 +25,8 @@ CST = timezone(timedelta(hours=8))  # 宿舍和计划都用北京时间
 # 【假设】水泵流量未实测，下面两个数等实测后按 facts 更新。
 SOFT_WARN_ML_PER_EVENT = 60   # 只提醒不拦截：数值是流量实测前的假设，决定权在 bot
 SOFT_WARN_ML_PER_DAY = 400
+PUMP_CAP_RUN_S = 30           # 固件硬上限（firmware/smoke_test/config.h，ADR-0007），这里只用来提醒
+PUMP_CAP_DAY_S = 60
 STALE_MIN = 10                # 遥测超过这么久没更新 = 设备离线
 
 
@@ -159,34 +161,45 @@ def validate_plan(p):
             errs.append(f"light[{i}] 应为 [\"HH:MM\", \"HH:MM\"]")
         elif w[0] >= w[1]:
             errs.append(f"light[{i}] 开始必须早于结束，且不跨零点")
-    total = 0
+    total = 0      # ml 条目合计
+    total_s = 0    # seconds 条目合计（ADR-0007：推荐用秒数）
     for i, w in enumerate(p.get("water", [])):
         if not (isinstance(w, dict) and isinstance(w.get("at"), str) and HM.match(w["at"])):
             errs.append(f"water[{i}].at 应为 \"HH:MM\"")
             continue
-        ml = w.get("ml")
+        sec, ml = w.get("seconds"), w.get("ml")
+        if sec is not None:
+            if not isinstance(sec, (int, float)) or sec <= 0 or sec > 600:
+                errs.append(f"water[{i}].seconds 应为 0–600 之间的正数（固件单次上限 {PUMP_CAP_RUN_S} s，超出部分会被截断）")
+                continue
+            if sec > PUMP_CAP_RUN_S:
+                warns.append(f"water[{i}].seconds={sec} 超过固件单次上限 {PUMP_CAP_RUN_S} s，只会抽 {PUMP_CAP_RUN_S} s")
+            total_s += sec
+            continue
         if not isinstance(ml, (int, float)) or ml <= 0:
-            errs.append(f"water[{i}].ml 应为正数")
+            errs.append(f"water[{i}] 需要 seconds（推荐）或 ml，且为正数")
             continue
         if ml > SOFT_WARN_ML_PER_EVENT:
             warns.append(f"water[{i}].ml={ml} 超过 {SOFT_WARN_ML_PER_EVENT} ml（参考值，未实测）；固件硬上限仍会截断")
         total += ml
     if total > SOFT_WARN_ML_PER_DAY:
         warns.append(f"每日计划浇水 {total} ml 超过 {SOFT_WARN_ML_PER_DAY} ml（参考值，未实测）；固件硬上限仍会截断")
+    if total_s > PUMP_CAP_DAY_S:
+        warns.append(f"每日计划抽水 {total_s} s 超过固件每日上限 {PUMP_CAP_DAY_S} s，超出部分当天不会执行")
     if not isinstance(p.get("reason"), str) or len(p["reason"].strip()) < 2:
         errs.append('需要 "reason"：一句话说明为什么这么定')
-    return errs, warns, total
+    return errs, warns, total, total_s
 
 
 def cmd_plan_set(a):
     p = json.loads(Path(a.file).read_text() if a.file else a.json)
-    errs, warns, total = validate_plan(p)
+    errs, warns, total, total_s = validate_plan(p)
     if errs:
         die("计划没写入：" + "；".join(errs), 2)
     if a.dry_run:
-        return out({"dry_run": True, "valid": True, "warnings": warns, "daily_water_ml": total})
+        return out({"dry_run": True, "valid": True, "warnings": warns, "daily_water_ml": total, "daily_water_s": total_s})
     r = call("PUT", "/api/plan", p)
-    out({**r, "warnings": warns, "daily_water_ml": total,
+    out({**r, "warnings": warns, "daily_water_ml": total, "daily_water_s": total_s,
          "note": "设备下次上报遥测时（≤1 个上报周期）才会拉到新计划"})
 
 

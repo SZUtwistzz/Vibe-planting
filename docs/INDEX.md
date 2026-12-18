@@ -28,6 +28,7 @@
 - [decisions/0002-cloud-relay.md](decisions/0002-cloud-relay.md) —— 云端中转放哪（已接受：腾讯云）
 - [decisions/0003-ads1115-and-actuator-wiring.md](decisions/0003-ads1115-and-actuator-wiring.md) —— 采用 ADS1115 采集土壤湿度与混合执行器接线方案
 - [decisions/0004-pump-bench-firmware.md](decisions/0004-pump-bench-firmware.md) —— 扬程测试用单独的台架固件，正式上限不变
+- [decisions/0005-dashboard-console.md](decisions/0005-dashboard-console.md) —— 网页控制台：公开只读 + 二级密码接管、统一事件日志、固件计划执行与补传
 - [decisions/0006-anomaly-wake.md](decisions/0006-anomaly-wake.md) —— 服务器比对异常、webhook 叫醒 bot，与 bot 自己的监控互补
 - [decisions/0007-pump-seconds-and-cap.md](decisions/0007-pump-seconds-and-cap.md) —— bot 直接指定抽几秒，单次上限 3 s 改为 30 s，每日 60 s 不变
 
@@ -38,4 +39,5 @@
 - `firmware/` 固件（`smoke_test/config.h`、`cam_test/config.h` 为引脚唯一真源）
 - `hardware/` 结构设计 v1（OpenSCAD、图纸、离线 3D 页面）
 - `relay/` 云端中转服务（Python 标准库，部署说明见 `relay/README.md`）
+- `web/` 网页控制台源码（Vite + React + three.js，构建到 `relay/web/dist/`，说明见 `web/README.md`）
 - `bot/` Grok bot 的工具（`vibe.py`、`tools.md`）与系统提示词（`system_prompt.md`）

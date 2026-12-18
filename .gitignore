@@ -5,3 +5,7 @@ secrets.h
 build/
 .pio/
 __pycache__/
+
+# 前端控制台
+web/node_modules/
+web/tsconfig.tsbuildinfo

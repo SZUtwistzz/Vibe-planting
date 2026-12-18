@@ -4,7 +4,7 @@ bot 只通过一个工具和系统打交道：`bot/vibe.py`。它是对 relay �
 另外加了格式校验和重复命令拦截。工具只拦**格式错误**和**重复下发**，浇多少水由 bot 决定（参考值超了只提醒）。只用 Python 3 标准库。
 
 > 本文件同时是**固件的接口契约**：下面"计划格式"和"命令格式"一节，正式固件必须按它实现。
-> 正式固件是 `firmware/vibe_main`（v0.1：已实现命令和遥测，**计划还没执行**）。`firmware/link_test` 只模拟执行 water / light。
+> 正式固件是 `firmware/vibe_main`。v0.2 起**执行计划**（存在设备 flash 里，掉线也照常执行），遥测掉线时缓存到 flash、恢复后补传。`firmware/link_test` 只模拟执行 water / light。
 
 ## 安装（在 Grok 的云电脑上，一次性）
 ```bash
@@ -64,15 +64,15 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 {
   "schema": 1,
   "light": [["06:00", "22:00"]],
-  "water": [{"at": "07:30", "ml": 20}, {"at": "17:30", "ml": 15}],
+  "water": [{"at": "07:30", "seconds": 15}, {"at": "17:30", "seconds": 10}],
   "reason": "出苗第 2 天，土壤偏干，上午多浇一点；光照 16 h"
 }
 ```
 - `light`：开灯时段列表，北京时间 `HH:MM`，开始早于结束，不跨零点。设备在时段内开灯，其余时间关灯。
-- `water`：每天定时浇水，`ml` 为两盆合计。
+- `water`：每天定时浇水。每条写 `seconds`（开泵秒数，推荐，ADR-0007）或 `ml`（按未标定流量换算），两盆同时浇。固件 v0.2 起执行。实测参考：每抽 10 秒底盘积水约涨 2–3 mm（facts #19）。
 - `reason`：必填，一句话。
 - 计划每天重复执行，直到被新计划替换。**设备掉线时照常按最近一次计划执行**，所以计划必须在没人看着的时候也安全。
-- 参考值（只提醒、不拦截）：单次 60 ml、每天 400 ml。【假设】流量实测前定的，实测后按 `docs/verified-facts/facts.md` 调整。
+- 工具提醒（不拦截）：单条 `seconds` 超过 30、全天合计超过 60 秒时提醒你固件会截断；`ml` 条目单次 60 ml、每天 400 ml 参考值【假设】。
 - **固件硬上限**（`firmware/smoke_test/config.h`：单次运行 30 s，每日累计 60 s）bot 无法越过。超出部分固件直接不执行，并在 ack / 遥测里说明。
 
 ## 命令格式（`POST /api/command`，由工具生成）
@@ -85,7 +85,7 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 ## 遥测字段
 `link_test` 只报：`fw, uptime_s, rssi, heap, psram_free, cam_ok, sim_light, ok, fail`。
 
-正式固件 `vibe_main` 的字段如下（传感器读不到时该字段不出现；`soil*_pct` 和 `plan_version` **【待实现】**，v0.1 用 `plan_exec: false` 表示不执行计划）：
+正式固件 `vibe_main` 的字段如下（传感器读不到时该字段不出现；`soil*_pct` **【待实现】**，要等标定）：
 
 | 字段 | 含义 |
 |---|---|
@@ -95,7 +95,18 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 | `lux` | BH1750 光照 |
 | `light_on` | 灯当前是否开着 |
 | `pump_today_ms` | 今天水泵已累计运行的毫秒数（对照每日硬上限） |
-| `plan_version` | 设备正在执行的计划版本 |
+| `plan_version` | 设备正在执行的计划版本（和 `plan-get` 的版本不同 = 设备还没拉到新计划） |
+| `plan_exec` | v0.2 起为 `true`：设备按计划开关灯、定时浇水 |
+| `light_mode` | `plan` 按计划；`override` 正在执行临时 `light` 命令，到期回到计划 |
+| `time_ok` | 设备时钟是否已对准（没对准时不执行定时浇水，灯保持关） |
+| `cap_run_ms`, `cap_day_ms`, `flow_ml_s`, `flow_calibrated` | 固件硬上限（单次、每日）和换算流量；`flow_calibrated: false` 表示流量是假设值 |
+| `buf_rows` | 设备 flash 里还没补传的遥测条数（掉线后才会大于 0） |
+| `boot_count` | 累计开机次数 |
 | `rssi`, `uptime_s` | WiFi 信号、开机秒数（`uptime_s` 变小 = 设备重启过） |
 
+掉线期间补传上来的遥测带 `buffered: true`，时间以设备采样时刻为准。
+
 字段缺失时 bot 不要猜，在日志里写明"缺 X，基于 Y 判断"。
+
+## 网页控制台（v0.3 relay）
+`http://<服务器>:8000/dash/` 是公开只读的任务控制台：孪生、数据、照片、日志（含你写的每条 `log`）。人类在控制台解锁后下发的命令在 `state.recent_commands` 里 `command.source` 为 `human`，`reason` 以"人类干预（控制台）"开头，你可以照常把它当作已发生的事实来考虑。
