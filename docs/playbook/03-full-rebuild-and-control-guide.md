@@ -62,6 +62,7 @@
 | `firmware/cam_test/` | `OV2640` 独立测试与网页预览 | 无第三方库；固定 `8 MHz + VGA + DRAM` 防 PSRAM 总线抢占横条纹；支持串口 `c/d/m/s/w` 与网页 `/frame` |
 | `firmware/wifi_test/` | 宿舍热点与云端健康检查 | 测试 `:8000/health` 连通性与 RSSI |
 | `firmware/link_test/` | 云端最小端到端链路 | 测试上报遥测、传 JPEG 照片、轮询与 ack 命令（暂不含水泵/灯真实驱动） |
+| `firmware/vibe_main/` | 正式主固件 | 真实传感器遥测、拍照、补光灯和水泵命令；引脚与上限引用 `smoke_test/config.h`；另需 `ArduinoJson 7`。v0.1 还不执行计划 |
 
 ### 2.2 Arduino IDE 统一烧录配置
 所有固件上传前均需确认以下设置（**打开新 `.ino` 窗口时务必复核**，`Flash Size` 常会跳回 `4MB`）：

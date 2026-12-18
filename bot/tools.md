@@ -4,7 +4,7 @@ bot 只通过一个工具和系统打交道：`bot/vibe.py`。它是对 relay �
 另外加了格式校验和重复命令拦截。工具只拦**格式错误**和**重复下发**，浇多少水由 bot 决定（参考值超了只提醒）。只用 Python 3 标准库。
 
 > 本文件同时是**固件的接口契约**：下面"计划格式"和"命令格式"一节，正式固件必须按它实现。
-> 现在的 `firmware/link_test` 只模拟执行 water / light，不驱动水泵和灯。
+> 正式固件是 `firmware/vibe_main`（v0.1：已实现命令和遥测，**计划还没执行**）。`firmware/link_test` 只模拟执行 water / light。
 
 ## 安装（在 Grok 的云电脑上，一次性）
 ```bash
@@ -47,7 +47,7 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 | 子命令 | 用途 |
 |---|---|
 | `plan-set --json '<计划>' [--dry-run]` 或 `--file plan.json` | 写入新计划（版本号自动 +1）。先校验；`--dry-run` 只校验不写入。设备在下一次上报遥测时拉到新计划 |
-| `water --ml N --reason "..."` | 立即浇水 N ml。**两盆共用一个水泵 + T 三通**，N 是两盆合计 |
+| `water --seconds N --reason "..."` | 立即开泵 N 秒，N 由你决定（最长 30）。**两盆共用一个水泵 + T 三通，会同时浇**。也可以用 `--ml N`，但流量未标定，不推荐 |
 | `light on\|off [--minutes 60] --reason "..."` | 临时开/关灯，`minutes` 到期后回到计划 |
 | `snap [--reason "..."]` | 让设备现在拍一张照片（下发后再用 `photo` 下载） |
 | `log --kind check\|decision\|alert\|note --summary "..." [--observation ..] [--decision ..] [--reason ..]` | 写决策日志 |
@@ -73,19 +73,19 @@ token 只放在 `~/.vibe-relay.env`，不要写进日志、聊天回复或代码
 - `reason`：必填，一句话。
 - 计划每天重复执行，直到被新计划替换。**设备掉线时照常按最近一次计划执行**，所以计划必须在没人看着的时候也安全。
 - 参考值（只提醒、不拦截）：单次 60 ml、每天 400 ml。【假设】流量实测前定的，实测后按 `docs/verified-facts/facts.md` 调整。
-- **固件硬上限**（`firmware/smoke_test/config.h`：单次运行 3 s，每日累计 60 s）bot 无法越过。超出部分固件直接不执行，并在 ack / 遥测里说明。
+- **固件硬上限**（`firmware/smoke_test/config.h`：单次运行 30 s，每日累计 60 s）bot 无法越过。超出部分固件直接不执行，并在 ack / 遥测里说明。
 
 ## 命令格式（`POST /api/command`，由工具生成）
 | action | 字段 | 设备行为（正式固件需实现） |
 |---|---|---|
-| `water` | `ml`、`reason` | 按实测流量换算成泵运行时间，受硬上限截断；ack 的 `detail` 写实际运行 ms 和折算 ml |
+| `water` | `seconds` 或 `ml`、`reason` | `seconds` 直接作为泵运行时间；`ml` 按实测流量换算，受硬上限截断；ack 带 `requested_ms`、`ran_ms`、`est_ml`、`pump_today_ms`。流量实测前按 `config.h` 的 `PUMP_ML_PER_S_ASSUMED` 换算，`flow_calibrated: false` |
 | `light` | `on`、`minutes`、`reason` | 临时覆盖计划 `minutes` 分钟，到期回到计划 |
 | `photo` | `reason` | 立即拍照并上传；ack 的 `result.photo` 写上传后的路径 `/api/photos/<name>` |
 
 ## 遥测字段
-现在的 `link_test` 只报：`fw, uptime_s, rssi, heap, psram_free, cam_ok, sim_light, ok, fail`。
+`link_test` 只报：`fw, uptime_s, rssi, heap, psram_free, cam_ok, sim_light, ok, fail`。
 
-正式固件的目标字段如下（**【待实现】**，名字定下来以后改这里，提示词不用改）：
+正式固件 `vibe_main` 的字段如下（传感器读不到时该字段不出现；`soil*_pct` 和 `plan_version` **【待实现】**，v0.1 用 `plan_exec: false` 表示不执行计划）：
 
 | 字段 | 含义 |
 |---|---|
