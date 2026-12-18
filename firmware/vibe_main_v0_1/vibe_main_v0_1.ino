@@ -1,4 +1,4 @@
-// 2026-12-18 起板子上实际运行的版本（T0 期间）：v0.1 + 断网自动重启和诊断（v0.1.1）。
+// 2026-12-18 起板子上实际运行的版本（T0 期间）：v0.1 + 断网自动重启和诊断（v0.1.1），加按光线切换相机参数（v0.1.2）。
 // v0.2 在 ../vibe_main，还没烧到板子上；换上 v0.2 之后这个目录可以删掉。
 // 正式主固件：真实传感器 + 拍照 + 补光灯 + 水泵 <-> relay
 // 接口契约见 bot/tools.md。引脚和安全上限来自 firmware/smoke_test/config.h（唯一真源），不在这里复制：
@@ -7,6 +7,7 @@
 // 依赖：Adafruit SHT31 Library、BH1750（claws）、Adafruit ADS1X15、ArduinoJson 7
 //
 // v0.1 只执行即时命令（water / light / photo）。计划（GET /api/plan）还没执行，遥测里 plan_exec=false。
+// v0.1.2：拍照前按光线选相机参数（day / lamp / dark），遥测带 cam_profile。
 // v0.1.1：连续 10 分钟没有一次请求成功就自动重启；主循环卡住 3 分钟由看门狗重启；
 //         软件重启后恢复灯的状态；遥测带上重启原因和 WiFi 断开原因，方便查热点断线。
 // 每 30 s 上报遥测，每 10 s 取一条命令，每 5 min 拍照上传。串口 115200 只打日志，不接受命令。
@@ -50,6 +51,25 @@ static uint32_t okCount = 0, failCount = 0;
 static uint32_t lastTel = 0, lastCmd = 0, lastPhoto = 0;
 static String lastPhotoUrl;
 static int camQuality = CAM_PHOTO_QUALITY;
+static const char* camProfile = "lamp";
+
+// 拍照前按光线选一套参数。2026-12-18 白天实测：调锐度、反差差别很小（镜头是定焦的），
+// 主要差在增益：白天光足用低增益少噪点，夜里关灯时提高增益，至少能看清苗盘轮廓。
+static void applyCamProfile() {
+  sensor_t* sen = esp_camera_sensor_get();
+  if (!sen) return;
+  float lux = bhOk ? lightMeter.readLightLevel() : -1;
+  const char* p; gainceiling_t g;
+  if (lightOn)                 { p = "lamp";  g = GAINCEILING_4X; }    // 2026-12-17 晚上开灯时选定的参数
+  else if (lux >= 0 && lux < 20) { p = "dark";  g = GAINCEILING_16X; }
+  else                         { p = "day";   g = GAINCEILING_2X; }
+  if (strcmp(p, camProfile)) {
+    sen->set_gainceiling(sen, g);
+    camProfile = p;
+    for (int i = 0; i < 4; i++) { camera_fb_t* fb = esp_camera_fb_get(); if (fb) esp_camera_fb_return(fb); }   // 等曝光稳下来
+    Serial.printf("[cam] 参数切到 %s\n", p);
+  }
+}
 
 // 软件重启 / 看门狗重启时 RTC 内存不清零，用来把灯的状态带过重启。断电后 magic 对不上，不恢复。
 static const uint32_t RTC_MAGIC = 0x56494245;
@@ -190,7 +210,8 @@ static int postJson(const String& path, JsonDocument& doc) {
 static void sendTelemetry() {
   rollPumpDay();
   JsonDocument d;
-  d["fw"] = "vibe_main-0.1.1";
+  d["fw"] = "vibe_main-0.1.2";
+  d["cam_profile"] = camProfile;
   d["reset_reason"] = resetReason;
   if (restartCause.length()) d["restart_cause"] = restartCause;
   d["wifi_drops"] = wifiDrops;
@@ -255,6 +276,7 @@ static camera_fb_t* captureFresh() {
 static bool sendPhoto() {
   lastPhotoUrl = "";
   if (!camOk) return false;
+  applyCamProfile();
   camera_fb_t* fb = captureFresh();
   if (!fb) { Serial.println("[cam] capture FAILED"); return false; }
   Serial.printf("[cam] %ux%u %u bytes q=%d\n", fb->width, fb->height, fb->len, camQuality);
@@ -367,7 +389,7 @@ void setup() {
   delay(1000);
   esp_reset_reason_t rr = esp_reset_reason();
   resetReason = resetReasonName(rr);
-  Serial.printf("\n=== vibe_main v0.1.1 === reset=%s\n", resetReason);
+  Serial.printf("\n=== vibe_main v0.1.2 === reset=%s\n", resetReason);
 
   // 软件重启或看门狗重启：把重启前的灯恢复回来，剩余时长照旧。断电重启不恢复（RTC 内存已乱）
   if (rr != ESP_RST_POWERON && rtcMagic == RTC_MAGIC && rtcLightOn && rtcLightLeftMs > 0 &&
