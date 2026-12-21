@@ -180,7 +180,7 @@ export function ControlPanel() {
         {!active ? (
           <m.div key="locked" className="px-3.5 pb-3.5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="flex items-center gap-3 rounded-lg border border-line bg-ink-2/60 p-3">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9bff6a" strokeWidth="1.5" aria-hidden><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#76df84" strokeWidth="1.5" aria-hidden><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
               <div className="min-w-0">
                 <div className="text-[13px] font-medium text-sprout">观察模式 · AI 自主运行中</div>
                 <div className="text-[11px] text-dim">浇水和补光只由 Grok bot 决定。人工操作需要二级密码，并记为人类干预。</div>

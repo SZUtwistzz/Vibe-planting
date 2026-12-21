@@ -63,7 +63,7 @@ export function PhotoViewer() {
         </div>
         {photos.length > 1 && (
           <div className="flex items-center gap-3 px-4 py-3">
-            <input type="range" min={0} max={photos.length - 1} value={Math.max(0, idx)} onChange={(e) => setIdx(Number(e.target.value))} aria-label="翻看历史照片" className="flex-1 accent-[#9bff6a]" />
+            <input type="range" min={0} max={photos.length - 1} value={Math.max(0, idx)} onChange={(e) => setIdx(Number(e.target.value))} aria-label="翻看历史照片" className="flex-1 accent-[#76df84]" />
             <button className="btn !min-h-7" onClick={() => { if (p) { setPlayhead(p.ts_ms); close(null) } }}>时间轴跳到这张</button>
           </div>
         )}

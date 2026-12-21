@@ -8,12 +8,12 @@ import { PanelHeader, StateBox } from '../components/ui'
 
 interface Metric { key: string; en: string; zh: string; unit: string; color: string; digits: number }
 const METRICS: Metric[] = [
-  { key: 'temp_c', en: 'TEMP', zh: '空气温度', unit: '°C', color: '#ffb27a', digits: 1 },
-  { key: 'rh_pct', en: 'RH', zh: '空气湿度', unit: '%', color: '#8fb8ff', digits: 1 },
-  { key: 'lux', en: 'LUX', zh: '光照', unit: 'lx', color: '#e8ff7a', digits: 0 },
-  { key: 'soil1_raw', en: 'SOIL L', zh: '左盘土壤', unit: '', color: '#9bff6a', digits: 0 },
-  { key: 'soil2_raw', en: 'SOIL R', zh: '右盘土壤', unit: '', color: '#3fbf6a', digits: 0 },
-  { key: 'rssi', en: 'RSSI', zh: 'WiFi 信号', unit: 'dBm', color: '#5cc8f2', digits: 0 },
+  { key: 'temp_c', en: 'TEMP', zh: '空气温度', unit: '°C', color: '#e6a874', digits: 1 },
+  { key: 'rh_pct', en: 'RH', zh: '空气湿度', unit: '%', color: '#8ab4f8', digits: 1 },
+  { key: 'lux', en: 'LUX', zh: '光照', unit: 'lx', color: '#d8e079', digits: 0 },
+  { key: 'soil1_raw', en: 'SOIL L', zh: '左盘土壤', unit: '', color: '#76df84', digits: 0 },
+  { key: 'soil2_raw', en: 'SOIL R', zh: '右盘土壤', unit: '', color: '#42b368', digits: 0 },
+  { key: 'rssi', en: 'RSSI', zh: 'WiFi 信号', unit: 'dBm', color: '#58bfe6', digits: 0 },
 ]
 
 const SYNC = uPlot.sync('trends')
@@ -84,9 +84,9 @@ function Chart({ m, data, markersRef, height, onPick }: { m: Metric; data: Serie
       legend: { show: false },
       scales: { x: { time: true } },
       axes: [
-        { stroke: '#6f8a79', grid: { stroke: 'rgba(126,255,178,0.06)', width: 1 }, ticks: { show: false }, font: '10px JetBrains Mono', size: 22,
+        { stroke: '#6d8476', grid: { stroke: 'rgba(186,226,198,0.06)', width: 1 }, ticks: { show: false }, font: '10px JetBrains Mono', size: 20,
           values: (_u, splits) => splits.map((s) => { const ms = s * 1000; const span = (_u.scales.x.max! - _u.scales.x.min!) * 1000; return span > 2 * 86400_000 ? fmtMD(ms) : fmtHM(ms) }) },
-        { stroke: '#6f8a79', grid: { stroke: 'rgba(126,255,178,0.06)', width: 1 }, ticks: { show: false }, font: '10px JetBrains Mono', size: 44,
+        { stroke: '#6d8476', grid: { stroke: 'rgba(186,226,198,0.06)', width: 1 }, ticks: { show: false }, font: '10px JetBrains Mono', size: 42,
           values: (_u, splits) => splits.map((v) => (Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(1)}k` : v.toFixed(m.digits && Math.abs(v) < 100 ? 1 : 0))) },
       ],
       series: [{}, { stroke: m.color, width: 1.5, fill: m.color + '14', spanGaps: false, points: { show: false } }],
@@ -116,8 +116,8 @@ function Chart({ m, data, markersRef, height, onPick }: { m: Metric; data: Serie
   return (
     <div className="min-w-0 rounded-lg border border-line bg-ink-2/50 px-2 pt-1.5">
       <div className="flex items-baseline justify-between gap-2 px-1">
-        <span className="flex items-baseline gap-1.5 min-w-0"><span className="label" style={{ color: m.color }}>{m.en}</span><span className="truncate text-[11px] text-dim">{m.zh}</span></span>
-        <span className="num shrink-0 text-[11px]"><span className="text-fg">{shown.v == null ? '—' : shown.v.toLocaleString('en-US', { maximumFractionDigits: m.digits })}</span><span className="text-mute"> {m.unit}{readout ? ` · ${fmtMD(shown.t)} ${fmtHM(shown.t)}` : ''}</span></span>
+        <span className="flex min-w-0 items-baseline gap-1.5"><span className="label shrink-0 whitespace-nowrap" style={{ color: m.color }}>{m.en}</span><span className="truncate text-[10.5px] text-dim">{m.zh}</span></span>
+        <span className="num shrink-0 whitespace-nowrap text-[11px]"><span className="text-fg">{shown.v == null ? '—' : shown.v.toLocaleString('en-US', { maximumFractionDigits: m.digits })}</span><span className="text-mute"> {m.unit}{readout ? ` · ${fmtMD(shown.t)} ${fmtHM(shown.t)}` : ''}</span></span>
       </div>
       <div ref={box} className="w-full" />
     </div>

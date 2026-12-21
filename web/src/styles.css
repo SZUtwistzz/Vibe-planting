@@ -3,22 +3,22 @@
 @import '@fontsource/jetbrains-mono/latin-500.css';
 @import '@fontsource/jetbrains-mono/latin-700.css';
 
-/* 设计令牌：深墨绿底，叶绿主色（两档），琥珀只给警告/人工接管，红只给错误/离线 */
+/* 设计令牌：保留深墨绿植物底色基因，去除荧光刺眼感，转向哑光细腻的深林暗色与精确 1px 结构线 */
 @theme {
-  --color-ink: #07100c;
-  --color-ink-2: #0b1712;
-  --color-ink-3: #10211a;
-  --color-line: rgb(126 255 178 / 0.13);
-  --color-line-2: rgb(126 255 178 / 0.24);
-  --color-fg: #dbe9df;
-  --color-dim: #93ab9b;
-  --color-mute: #6f8a79;
-  --color-leaf: #3fbf6a;
-  --color-sprout: #9bff6a;
-  --color-water: #5cc8f2;
-  --color-amber: #f5b544;
-  --color-alert: #ff6b5f;
-  --color-human: #ffb02e;
+  --color-ink: #09100c;
+  --color-ink-2: #0f1813;
+  --color-ink-3: #16231c;
+  --color-line: rgb(186 226 198 / 0.10);
+  --color-line-2: rgb(186 226 198 / 0.20);
+  --color-fg: #e5eee8;
+  --color-dim: #9db2a5;
+  --color-mute: #6d8476;
+  --color-leaf: #42b368;
+  --color-sprout: #76df84;
+  --color-water: #58bfe6;
+  --color-amber: #ebb146;
+  --color-alert: #f26b61;
+  --color-human: #f2a93b;
   --font-sans: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
@@ -26,7 +26,7 @@
 
 @layer base {
   html, body, #root { height: 100%; }
-  /* 整页不滚动（各面板内部滚动），避免滚动条一闪导致整体布局跳动 */
+  /* 一屏全览，无外层跳动滚动条 */
   html, body { overflow: hidden; }
   body {
     margin: 0;
@@ -36,74 +36,61 @@
     -webkit-font-smoothing: antialiased;
     overscroll-behavior: none;
   }
-  ::selection { background: rgb(155 255 106 / 0.28); }
+  ::selection { background: rgb(118 223 132 / 0.24); }
   :focus-visible { outline: 1.5px solid var(--color-sprout); outline-offset: 2px; border-radius: 4px; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
-  * { scrollbar-width: thin; scrollbar-color: rgb(126 255 178 / 0.2) transparent; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(186 226 198 / 0.18) transparent; }
 }
 
 @layer components {
   .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'zero'; }
-  .glow { text-shadow: 0 0 14px rgb(155 255 106 / 0.35); }
-  .label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-mute); }
+  .label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
 
-  /* 毛玻璃面板 + 极细发光描边 + HUD 角标 */
+  /* 哑光深林层级面板：去除 HUD 四角括号、扫描线与过度毛玻璃，靠 1px 精炼结构线和顶部微高光建立秩序 */
   .panel {
     position: relative;
-    background: linear-gradient(180deg, rgb(16 33 26 / 0.72), rgb(9 19 15 / 0.66));
+    background: linear-gradient(180deg, #111c16 0%, #0d1611 100%);
     border: 1px solid var(--color-line);
     border-radius: 10px;
-    backdrop-filter: blur(14px) saturate(1.2);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    box-shadow: inset 0 1px 0 rgb(155 255 106 / 0.05), 0 10px 30px -18px rgb(0 0 0 / 0.8);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035), 0 8px 24px -18px rgb(0 0 0 / 0.72);
   }
-  .panel::before, .panel::after {
-    content: ''; position: absolute; width: 9px; height: 9px; pointer-events: none;
-    border-color: rgb(155 255 106 / 0.45); border-style: solid;
-  }
-  .panel::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; border-top-left-radius: 10px; }
-  .panel::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; border-bottom-right-radius: 10px; }
-
-  /* 数据卡片上极淡的扫描线质感 */
-  .scan { background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px); }
 
   .chip {
-    display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 999px;
-    border: 1px solid var(--color-line); font-size: 11px; color: var(--color-dim); white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px; height: 21px; padding: 0 8px; border-radius: 999px;
+    border: 1px solid var(--color-line); background: rgb(255 255 255 / 0.02); font-size: 11px; color: var(--color-dim); white-space: nowrap;
   }
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0 12px;
-    border-radius: 8px; border: 1px solid var(--color-line-2); color: var(--color-fg); background: rgb(155 255 106 / 0.04);
-    font-size: 12px; transition: background .15s, border-color .15s, transform .08s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 0 11px;
+    border-radius: 7px; border: 1px solid var(--color-line-2); color: var(--color-fg); background: rgb(255 255 255 / 0.025);
+    font-size: 12px; transition: background .15s var(--ease-out-quint), border-color .15s var(--ease-out-quint), transform .08s;
   }
-  .btn:hover:not(:disabled) { background: rgb(155 255 106 / 0.09); border-color: rgb(155 255 106 / 0.4); }
-  .btn:active:not(:disabled) { transform: scale(0.97); }
-  .btn:disabled { opacity: 0.45; }
-  .btn-on { background: rgb(155 255 106 / 0.14); border-color: rgb(155 255 106 / 0.55); color: var(--color-sprout); }
-  .btn-amber { border-color: rgb(245 181 68 / 0.55); color: var(--color-amber); background: rgb(245 181 68 / 0.08); }
-  .btn-amber:hover:not(:disabled) { background: rgb(245 181 68 / 0.16); border-color: rgb(245 181 68 / 0.8); }
-
-  .hud-grid {
-    background-image:
-      linear-gradient(rgb(126 255 178 / 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(126 255 178 / 0.035) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
+  .btn:hover:not(:disabled) { background: rgb(118 223 132 / 0.08); border-color: rgb(118 223 132 / 0.36); }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.42; }
+  .btn-on { background: rgb(118 223 132 / 0.14); border-color: rgb(118 223 132 / 0.48); color: var(--color-sprout); }
+  .btn-amber { border-color: rgb(235 177 70 / 0.50); color: var(--color-amber); background: rgb(235 177 70 / 0.08); }
+  .btn-amber:hover:not(:disabled) { background: rgb(235 177 70 / 0.16); border-color: rgb(235 177 70 / 0.75); }
 }
 
-/* 人工接管：整页琥珀色边框 */
-.takeover-frame { box-shadow: inset 0 0 0 2px rgb(245 181 68 / 0.85), inset 0 0 60px -10px rgb(245 181 68 / 0.35); }
+/* 人工接管：整页克制琥珀描边提示 */
+.takeover-frame { box-shadow: inset 0 0 0 2px rgb(235 177 70 / 0.8), inset 0 0 40px -16px rgb(235 177 70 / 0.25); }
 
 @media (pointer: coarse) {
-  .btn { min-height: 44px; padding: 0 16px; font-size: 14px; }
+  .btn { min-height: 40px; padding: 0 14px; font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
 
-/* uPlot 基础样式（精简版，配合深色主题） */
+/* uPlot 基础样式（精简版，配合哑光深林主题） */
 .uplot, .uplot *, .uplot *::before, .uplot *::after { box-sizing: border-box; }
 .uplot { font-family: var(--font-mono); line-height: 1.5; width: min-content; }
 .u-wrap { position: relative; user-select: none; }
@@ -112,9 +99,9 @@
 .uplot canvas { display: block; position: relative; width: 100%; height: 100%; }
 .u-axis { position: absolute; }
 .u-legend { display: none; }
-.u-select { background: rgb(155 255 106 / 0.1); border-left: 1px solid rgb(155 255 106 / 0.5); border-right: 1px solid rgb(155 255 106 / 0.5); position: absolute; pointer-events: none; }
+.u-select { background: rgb(118 223 132 / 0.10); border-left: 1px solid rgb(118 223 132 / 0.48); border-right: 1px solid rgb(118 223 132 / 0.48); position: absolute; pointer-events: none; }
 .u-cursor-x, .u-cursor-y { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
-.u-hz .u-cursor-x, .u-vt .u-cursor-y { height: 100%; border-right: 1px dashed rgb(155 255 106 / 0.55); }
-.u-hz .u-cursor-y, .u-vt .u-cursor-x { width: 100%; border-bottom: 1px dashed rgb(155 255 106 / 0.3); }
+.u-hz .u-cursor-x, .u-vt .u-cursor-y { height: 100%; border-right: 1px dashed rgb(118 223 132 / 0.5); }
+.u-hz .u-cursor-y, .u-vt .u-cursor-x { width: 100%; border-bottom: 1px dashed rgb(118 223 132 / 0.28); }
 .u-cursor-pt { position: absolute; top: 0; left: 0; border-radius: 50%; border: 0 solid; pointer-events: none; will-change: transform; background-clip: padding-box !important; }
 .u-axis.u-off, .u-select.u-off, .u-cursor-x.u-off, .u-cursor-y.u-off, .u-cursor-pt.u-off { display: none; }

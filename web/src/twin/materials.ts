@@ -40,35 +40,44 @@ function build(hq: boolean) {
   return {
     hq,
     coir,
-    metal: new THREE.MeshStandardMaterial({ color: '#2a332f', metalness: 0.85, roughness: 0.38, roughnessMap: brushed, envMapIntensity: 1.1 }),
-    board: new THREE.MeshStandardMaterial({ color: '#36403b', metalness: 0.7, roughness: 0.48, roughnessMap: brushed }),
-    leakTray: new THREE.MeshStandardMaterial({ color: '#1b2220', metalness: 0.05, roughness: 0.55 }),
-    pp: new THREE.MeshPhysicalMaterial({ color: '#e9ece6', roughness: 0.5, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.6, sheen: 0.2 }),
-    cellTray: new THREE.MeshStandardMaterial({ color: '#1d2a22', roughness: 0.6, metalness: 0.02 }),
+    metal: new THREE.MeshStandardMaterial({ color: '#2b3530', metalness: 0.82, roughness: 0.36, roughnessMap: brushed, envMapIntensity: 1.15 }),
+    board: new THREE.MeshStandardMaterial({ color: '#39433e', metalness: 0.62, roughness: 0.46, roughnessMap: brushed }),
+    leakTray: new THREE.MeshStandardMaterial({ color: '#1d2522', metalness: 0.08, roughness: 0.52 }),
+    pp: new THREE.MeshPhysicalMaterial({ color: '#ecefe9', roughness: 0.44, metalness: 0, clearcoat: 0.22, clearcoatRoughness: 0.55, sheen: 0.18 }),
+    cellTray: new THREE.MeshStandardMaterial({ color: '#1f2b24', roughness: 0.58, metalness: 0.02 }),
     pet: hq
       ? new THREE.MeshPhysicalMaterial({ color: '#e6f3ee', roughness: 0.06, metalness: 0, transmission: 1, thickness: 0.004, ior: 1.45, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, depthWrite: false })
       : new THREE.MeshPhysicalMaterial({ color: '#cfe6dd', roughness: 0.1, transparent: true, opacity: 0.28, clearcoat: 1, depthWrite: false }),
-    water: new THREE.MeshPhysicalMaterial({ color: '#5cc8f2', roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false }),
+    water: new THREE.MeshPhysicalMaterial({ color: '#58bfe6', roughness: 0.05, transparent: true, opacity: 0.16, depthWrite: false }),
     silicone: hq
-      ? new THREE.MeshPhysicalMaterial({ color: '#eef4f0', roughness: 0.32, transmission: 0.72, thickness: 0.003, ior: 1.41, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffffff'), transparent: true })
+      ? new THREE.MeshPhysicalMaterial({ color: '#eef4f0', roughness: 0.3, transmission: 0.72, thickness: 0.003, ior: 1.41, sheen: 0.55, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffffff'), transparent: true })
       : new THREE.MeshPhysicalMaterial({ color: '#e3ece6', roughness: 0.35, transparent: true, opacity: 0.6, sheen: 0.5 }),
-    pe: new THREE.MeshStandardMaterial({ color: '#141716', roughness: 0.45, metalness: 0.05 }),
-    abs: new THREE.MeshStandardMaterial({ color: '#b8beba', roughness: 0.62, metalness: 0.02 }),
-    absDark: new THREE.MeshStandardMaterial({ color: '#2b302e', roughness: 0.5, metalness: 0.1 }),
-    pcbBlue: new THREE.MeshStandardMaterial({ color: '#1f4fa8', roughness: 0.45, metalness: 0.2 }),
-    pcbBlack: new THREE.MeshStandardMaterial({ color: '#151a18', roughness: 0.4, metalness: 0.25 }),
-    pcbGreen: new THREE.MeshStandardMaterial({ color: '#1e5a3a', roughness: 0.45, metalness: 0.2 }),
-    wood: new THREE.MeshStandardMaterial({ color: '#8b6a45', roughness: 0.8 }),
-    bamboo: new THREE.MeshStandardMaterial({ color: '#c9b07a', roughness: 0.7 }),
+    pe: new THREE.MeshStandardMaterial({ color: '#161a18', roughness: 0.45, metalness: 0.05 }),
+    abs: new THREE.MeshStandardMaterial({ color: '#bcc2be', roughness: 0.58, metalness: 0.02 }),
+    absDark: new THREE.MeshStandardMaterial({ color: '#2b312f', roughness: 0.48, metalness: 0.1 }),
+    pcbBlue: new THREE.MeshStandardMaterial({ color: '#2154ae', roughness: 0.44, metalness: 0.2 }),
+    pcbBlack: new THREE.MeshStandardMaterial({ color: '#161c19', roughness: 0.4, metalness: 0.25 }),
+    pcbGreen: new THREE.MeshStandardMaterial({ color: '#1f5e3d', roughness: 0.45, metalness: 0.2 }),
+    wood: new THREE.MeshStandardMaterial({ color: '#8f6d48', roughness: 0.78 }),
+    bamboo: new THREE.MeshStandardMaterial({ color: '#ccb37d', roughness: 0.68 }),
     lens: new THREE.MeshPhysicalMaterial({ color: '#050607', roughness: 0.05, metalness: 0.6, clearcoat: 1 }),
     cup: new THREE.MeshPhysicalMaterial({ color: '#f4f4ef', roughness: 0.55, transmission: hq ? 0.25 : 0, thickness: 0.001 }),
-    aluminium: new THREE.MeshStandardMaterial({ color: '#9aa39e', metalness: 0.9, roughness: 0.32 }),
-    stemPea: new THREE.MeshStandardMaterial({ color: '#8fcf63', roughness: 0.55 }),
-    leafPea: new THREE.MeshPhysicalMaterial({ color: '#5fae3e', roughness: 0.45, sheen: 0.4, sheenColor: new THREE.Color('#c9ffb0'), side: THREE.DoubleSide }),
-    stemRadish: new THREE.MeshStandardMaterial({ color: '#e7d2cf', roughness: 0.5 }),
-    leafRadish: new THREE.MeshPhysicalMaterial({ color: '#79c24e', roughness: 0.45, sheen: 0.4, sheenColor: new THREE.Color('#d8ffc0'), side: THREE.DoubleSide }),
-    floor: new THREE.MeshStandardMaterial({ color: '#0a1410', roughness: 0.92, metalness: 0 }),
-    wall: new THREE.MeshStandardMaterial({ color: '#0d1814', roughness: 0.95 }),
+    aluminium: new THREE.MeshStandardMaterial({ color: '#a0aaa4', metalness: 0.88, roughness: 0.30 }),
+
+    // ---------- 精细植物材质（覆盖 0 未发芽 → 4 成苗） ----------
+    seedRadish: new THREE.MeshPhysicalMaterial({ color: '#7d432e', roughness: 0.42, metalness: 0.02, clearcoat: 0.2, clearcoatRoughness: 0.5 }),
+    seedPea: new THREE.MeshPhysicalMaterial({ color: '#c8cc84', roughness: 0.36, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.45 }),
+    seedHull: new THREE.MeshStandardMaterial({ color: '#5c3724', roughness: 0.72 }),
+    shootHook: new THREE.MeshPhysicalMaterial({ color: '#ece0d6', roughness: 0.48, sheen: 0.25, sheenColor: new THREE.Color('#fff4e8') }),
+    stemPea: new THREE.MeshPhysicalMaterial({ color: '#84c75c', roughness: 0.48, sheen: 0.25, sheenColor: new THREE.Color('#c8f2a8') }),
+    leafPea: new THREE.MeshPhysicalMaterial({ color: '#4d9b3b', roughness: 0.42, sheen: 0.38, sheenColor: new THREE.Color('#b6eb9b'), side: THREE.DoubleSide }),
+    tendrilPea: new THREE.MeshStandardMaterial({ color: '#9ed670', roughness: 0.46 }),
+    stemRadish: new THREE.MeshPhysicalMaterial({ color: '#ebcecb', roughness: 0.46, sheen: 0.3, sheenColor: new THREE.Color('#f7dedc') }),
+    leafRadish: new THREE.MeshPhysicalMaterial({ color: '#5fb344', roughness: 0.40, sheen: 0.35, sheenColor: new THREE.Color('#c8f5a6'), side: THREE.DoubleSide }),
+    leafYoung: new THREE.MeshPhysicalMaterial({ color: '#9cd656', roughness: 0.44, sheen: 0.3, sheenColor: new THREE.Color('#e1ffb5'), side: THREE.DoubleSide }),
+
+    floor: new THREE.MeshStandardMaterial({ color: '#0a120e', roughness: 0.92, metalness: 0 }),
+    wall: new THREE.MeshStandardMaterial({ color: '#0c1612', roughness: 0.95 }),
   }
 }
 
@@ -83,7 +92,7 @@ const WET = new THREE.Color('#3a271a')
 
 /** 椰糠材质：颜色和湿润光泽跟土壤湿度（0 干 – 1 湿）走 */
 export function soilMaterial(coir: THREE.Texture) {
-  return new THREE.MeshPhysicalMaterial({ color: DRY.clone(), roughness: 0.95, bumpMap: coir, bumpScale: 1.2, roughnessMap: coir, clearcoat: 0, clearcoatRoughness: 0.4 })
+  return new THREE.MeshPhysicalMaterial({ color: DRY.clone(), roughness: 0.95, bumpMap: coir, bumpScale: 1.3, roughnessMap: coir, clearcoat: 0, clearcoatRoughness: 0.4 })
 }
 export function applySoil(m: THREE.MeshPhysicalMaterial, wet: number) {
   const w = Math.min(1, Math.max(0, wet))
@@ -98,7 +107,7 @@ export function flowMaterial() {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uFront: { value: 0 }, uTail: { value: 0 }, uLen: { value: 1 }, uColor: { value: new THREE.Color('#5cc8f2') } },
+    uniforms: { uTime: { value: 0 }, uFront: { value: 0 }, uTail: { value: 0 }, uLen: { value: 1 }, uColor: { value: new THREE.Color('#58bfe6') } },
     vertexShader: /* glsl */ `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: /* glsl */ `uniform float uTime; uniform float uFront; uniform float uTail; uniform float uLen; uniform vec3 uColor;

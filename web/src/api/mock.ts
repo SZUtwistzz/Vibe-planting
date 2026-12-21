@@ -275,23 +275,45 @@ function tel(i: number): Telemetry {
 
 function photoSvg(name: string) {
   const meta = S().photoMeta.get(name) ?? { lux: 100, light: false, day: 0 }
-  const b = Math.min(1, 0.12 + Math.log10(1 + meta.lux) / 3.2)
-  const bg = `rgb(${Math.round(40 * b + 8)},${Math.round(46 * b + 10)},${Math.round(38 * b + 8)})`
-  const grow = Math.min(1, meta.day / 9)
-  const sprouts = Array.from({ length: 36 }, (_, i) => {
-    const x = 70 + (i % 18) * 37 + (i >= 18 ? 0 : 0)
-    const tray = i < 18 ? 0 : 1
-    const baseY = 470
-    const hgt = (8 + ((i * 37) % 11)) * grow * (tray ? 3.2 : 4.4)
-    const cx = tray ? x + 0 : x
-    return `<path d="M${cx} ${baseY} q ${(i % 3) - 1} ${-hgt / 2} ${(i % 5) - 2} ${-hgt}" stroke="rgba(150,${170 + 40 * b},100,${0.5 + 0.5 * grow})" stroke-width="3" fill="none"/>`
+  const b = Math.min(1, 0.16 + Math.log10(1 + meta.lux) / 3.0)
+  const bg = `rgb(${Math.round(36 * b + 10)},${Math.round(42 * b + 12)},${Math.round(37 * b + 10)})`
+  const stage = meta.day <= 1 ? 0 : meta.day === 2 ? 1 : meta.day <= 4 ? 2 : meta.day <= 7 ? 3 : 4
+  const trayColor = `rgba(232,236,229,${0.32 + 0.58 * b})`
+  const soilColor = `rgba(74,48,32,${0.65 + 0.3 * b})`
+  const cells = [0, 1].map((t) => {
+    const tx = t === 0 ? 78 : 426
+    const grid = []
+    for (let c = 0; c < 2; c++) for (let r = 0; r < 3; r++) {
+      const cx = tx + 18 + c * 134
+      const cy = 112 + r * 124
+      grid.push(`<rect x="${cx}" y="${cy}" width="122" height="112" rx="4" fill="${soilColor}"/>`)
+      const isPea = c === 1
+      const cnt = isPea ? 4 : 9
+      for (let k = 0; k < cnt; k++) {
+        const gx = isPea ? (k % 2) * 52 + 34 : (k % 3) * 34 + 26
+        const gy = isPea ? Math.floor(k / 2) * 48 + 32 : Math.floor(k / 3) * 32 + 24
+        const px = cx + gx + (((k * 17 + r * 11) % 9) - 4)
+        const py = cy + gy + (((k * 13 + c * 7) % 9) - 4)
+        if (stage === 0) {
+          grid.push(`<circle cx="${px}" cy="${py}" r="${isPea ? 7 : 3}" fill="${isPea ? `rgba(198,202,130,${0.4 + 0.55 * b})` : `rgba(128,68,46,${0.45 + 0.5 * b})`}"/>`)
+        } else {
+          const rad = (isPea ? 6 : 4) + stage * (isPea ? 4.2 : 3.1)
+          const stemLen = stage * (isPea ? 7.5 : 5.5)
+          grid.push(`<path d="M${px} ${py + 4} Q${px - 2} ${py - stemLen * 0.5} ${px} ${py - stemLen}" stroke="${isPea ? `rgba(130,196,92,${0.45 + 0.5 * b})` : `rgba(232,196,192,${0.45 + 0.5 * b})`}" stroke-width="${isPea ? 3.2 : 2.1}" fill="none" stroke-linecap="round"/>`)
+          grid.push(`<ellipse cx="${px - rad * 0.45}" cy="${py - stemLen}" rx="${rad * 0.65}" ry="${rad * 0.48}" fill="rgba(${isPea ? '78,158,60' : '96,178,72'},${0.45 + 0.52 * b})"/>`)
+          grid.push(`<ellipse cx="${px + rad * 0.45}" cy="${py - stemLen}" rx="${rad * 0.65}" ry="${rad * 0.48}" fill="rgba(${isPea ? '92,174,70' : '112,192,82'},${0.45 + 0.52 * b})"/>`)
+        }
+      }
+    }
+    return `<rect x="${tx}" y="94" width="296" height="402" rx="10" fill="${trayColor}"/>${grid.join('')}`
   }).join('')
+  const drip = `<path d="M226 68 C142 68 142 468 226 468 C310 468 310 68 226 68" stroke="rgba(225,240,235,${0.25 + 0.35 * b})" stroke-width="6" fill="none"/>`
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="${bg}"/>
-<rect x="40" y="440" width="340" height="110" rx="6" fill="rgba(235,235,225,${0.25 + 0.5 * b})"/><rect x="420" y="440" width="340" height="110" rx="6" fill="rgba(235,235,225,${0.25 + 0.5 * b})"/>
-<rect x="56" y="452" width="308" height="40" fill="rgba(90,60,40,${0.5 + 0.4 * b})"/><rect x="436" y="452" width="308" height="40" fill="rgba(90,60,40,${0.5 + 0.4 * b})"/>
-${sprouts}${meta.light ? '<rect x="0" y="0" width="800" height="600" fill="rgba(255,140,220,0.08)"/>' : ''}
-<text x="24" y="40" font-family="monospace" font-size="22" fill="rgba(255,255,255,.75)">OV2640 · 800×600 · ${name.slice(0, 15)}</text>
-<text x="400" y="300" text-anchor="middle" font-family="sans-serif" font-size="44" fill="rgba(255,255,255,.28)">模拟照片 · MOCK</text></svg>`
+<rect x="44" y="64" width="712" height="464" rx="12" fill="rgba(20,26,23,${0.65 + 0.25 * b})" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+${cells}${drip}
+${meta.light ? '<rect width="800" height="600" fill="rgba(255,214,235,0.05)"/>' : ''}
+<text x="24" y="38" font-family="monospace" font-size="16" fill="rgba(230,240,233,0.72)">OV2640 · D${meta.day} · 阶段 ${stage} · ${name.slice(0, 15)}</text>
+<text x="776" y="38" text-anchor="end" font-family="sans-serif" font-size="14" fill="rgba(230,240,233,0.45)">MOCK 模拟视图</text></svg>`
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
 }
 
