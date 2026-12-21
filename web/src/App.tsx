@@ -1,12 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, domAnimation, LazyMotion } from 'motion/react'
-import { BootSequence } from './components/BootSequence'
 import { PhotoViewer } from './components/PhotoViewer'
 import { StatusBar } from './components/StatusBar'
 import { Timeline } from './components/Timeline'
 import { CAMERA_PRESETS, type PresetId } from './config/rig'
 import { useSession, useT0, useTimeline } from './lib/data'
 import { cstDayStart } from './lib/format'
+import { CameraPanel } from './panels/CameraPanel'
 import { ControlPanel } from './panels/ControlPanel'
 import { LogCenter } from './panels/LogCenter'
 import { PlanPanel } from './panels/PlanPanel'
@@ -18,7 +18,7 @@ import { TwinView, useMobile } from './twin/TwinView'
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || (t instanceof HTMLElement && t.isContentEditable)
 
-/** 全局快捷键：1–4 镜头预设，空格 播放/暂停回放，Esc 关闭照片/详情 */
+/** 全局快捷键：1–5 镜头预设，空格 播放/暂停回放，Esc 关闭照片/详情 */
 function useHotkeys(t0: number) {
   useEffect(() => {
     const presets = Object.entries(CAMERA_PRESETS) as [PresetId, (typeof CAMERA_PRESETS)[PresetId]][]
@@ -61,7 +61,7 @@ function useLiveFlow() {
 }
 
 const TABS: { id: MobileTab; zh: string; en: string }[] = [
-  { id: 'twin', zh: '孪生', en: 'TWIN' },
+  { id: 'twin', zh: '观察', en: 'VIEW' },
   { id: 'data', zh: '数据', en: 'DATA' },
   { id: 'logs', zh: '日志', en: 'LOGS' },
   { id: 'control', zh: '控制', en: 'CTRL' },
@@ -70,13 +70,26 @@ const TABS: { id: MobileTab; zh: string; en: string }[] = [
 function MobileLayout() {
   const tab = useUi((s) => s.mobileTab)
   const setTab = useUi((s) => s.setMobileTab)
+  const [viewMode, setViewMode] = useState<'camera' | 'twin'>('camera')
   return (
     <div className="flex h-dvh flex-col">
       <StatusBar compact />
       <main className="min-h-0 flex-1 overflow-y-auto p-2.5">
         {tab === 'twin' && (
           <div className="flex h-full flex-col gap-2.5">
-            <div className="min-h-[340px] flex-1"><TwinView /></div>
+            <div className="flex rounded-md border border-line bg-ink-2 p-0.5" role="tablist">
+              <button type="button" role="tab" aria-selected={viewMode === 'camera'} onClick={() => setViewMode('camera')}
+                className={`flex-1 rounded py-1.5 text-[12px] font-medium transition-colors ${viewMode === 'camera' ? 'bg-sprout/16 text-sprout' : 'text-dim'}`}>
+                OV2640 实时画面
+              </button>
+              <button type="button" role="tab" aria-selected={viewMode === 'twin'} onClick={() => setViewMode('twin')}
+                className={`flex-1 rounded py-1.5 text-[12px] font-medium transition-colors ${viewMode === 'twin' ? 'bg-sprout/16 text-sprout' : 'text-dim'}`}>
+                3D 数字孪生
+              </button>
+            </div>
+            <div className="min-h-[320px] flex-1">
+              {viewMode === 'camera' ? <CameraPanel /> : <TwinView />}
+            </div>
             <Timeline compact />
           </div>
         )}
@@ -90,10 +103,10 @@ function MobileLayout() {
         {tab === 'logs' && <div className="h-full min-h-[480px]"><LogCenter /></div>}
         {tab === 'control' && <ControlPanel />}
       </main>
-      <nav className="grid grid-cols-4 border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur" aria-label="页面">
+      <nav className="grid grid-cols-4 border-t border-line bg-ink-2 pb-[env(safe-area-inset-bottom)]" aria-label="页面">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)} aria-current={tab === t.id ? 'page' : undefined}
-            className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 ${tab === t.id ? 'text-sprout' : 'text-dim'}`}>
+            className={`flex min-h-[50px] flex-col items-center justify-center gap-0.5 ${tab === t.id ? 'text-sprout' : 'text-dim'}`}>
             <span className="text-[13px] font-medium">{t.zh}</span>
             <span className="label !text-[8px]">{t.en}</span>
           </button>
@@ -104,24 +117,28 @@ function MobileLayout() {
 }
 
 function DesktopLayout() {
+  const stageFocus = useUi((s) => s.stageFocus)
   return (
-    <main className="hud-grid grid h-dvh grid-rows-[auto_1fr_auto] gap-2.5 p-2.5">
+    <main className="grid h-dvh grid-rows-[auto_1fr_auto] gap-2.5 bg-ink p-2.5">
       <StatusBar />
-      <div className="grid min-h-0 grid-cols-[minmax(300px,340px)_minmax(0,1fr)_minmax(360px,400px)] gap-2.5">
-        <aside className="flex min-h-0 flex-col gap-2.5 overflow-y-auto pr-0.5">
+      <div className="grid min-h-0 grid-cols-[minmax(268px,292px)_minmax(0,1fr)_minmax(316px,344px)] gap-2.5">
+        <aside className="flex min-h-0 flex-col gap-2 overflow-y-auto pr-0.5">
           <Readings />
           <PlanPanel />
         </aside>
         <section className="flex min-h-0 min-w-0 flex-col gap-2.5">
-          <div className="min-h-0 flex-[1_1_60%]"><TwinView /></div>
-          <div className="min-h-0 shrink-0"><Trends chartHeight={64} /></div>
+          <div className={`grid min-h-0 flex-[1_1_58%] gap-2.5 ${stageFocus === 'split' ? 'grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]' : 'grid-cols-1'}`}>
+            {stageFocus !== 'camera' && <div className="min-h-0 min-w-0"><TwinView /></div>}
+            {stageFocus !== 'twin' && <div className="min-h-0 min-w-0"><CameraPanel /></div>}
+          </div>
+          <div className="min-h-0 shrink-0"><Trends chartHeight={66} /></div>
         </section>
         <aside className="flex min-h-0 flex-col gap-2.5">
           <div className="min-h-0 flex-1"><LogCenter /></div>
           <ControlPanel />
         </aside>
       </div>
-      <div className="h-[84px]"><Timeline /></div>
+      <div className="h-[78px]"><Timeline /></div>
     </main>
   )
 }
@@ -139,7 +156,6 @@ export function App() {
         {mobile ? <MobileLayout /> : <DesktopLayout />}
         {takeover && <div className="takeover-frame pointer-events-none fixed inset-0 z-40" aria-hidden />}
         <AnimatePresence>{photoOpen && <PhotoViewer key="photo" />}</AnimatePresence>
-        <BootSequence />
       </div>
     </LazyMotion>
   )

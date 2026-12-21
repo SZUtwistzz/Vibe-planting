@@ -91,10 +91,11 @@ export function tubePaths() {
 
 /** 预设机位：相机位置和注视点（毫米） */
 export const CAMERA_PRESETS = {
-  overview: { label: '全景', key: '1', pos: [1180, 1150, 1650] as V3, target: [0, 410, 0] as V3 },
-  front: { label: '正面', key: '2', pos: [0, 560, 2050] as V3, target: [0, 420, 0] as V3 },
-  water: { label: '水路', key: '3', pos: [-1350, 760, 820] as V3, target: [-90, 330, -60] as V3 },
+  overview: { label: '全景', key: '1', pos: [1080, 1020, 1480] as V3, target: [0, 420, 0] as V3 },
+  canopy: { label: '特写', key: '2', pos: [240, 740, 520] as V3, target: [0, 515, 18] as V3 },
+  front: { label: '正面', key: '3', pos: [0, 560, 1860] as V3, target: [0, 420, 0] as V3 },
+  water: { label: '水路', key: '4', pos: [-1220, 720, 780] as V3, target: [-90, 330, -55] as V3 },
   // 俯视从前上方斜看，避开上层板挡住苗盘
-  top: { label: '俯视', key: '4', pos: [0, 1650, 980] as V3, target: [0, 430, 0] as V3 },
+  top: { label: '俯视', key: '5', pos: [0, 1520, 920] as V3, target: [0, 430, 0] as V3 },
 } as const
 export type PresetId = keyof typeof CAMERA_PRESETS

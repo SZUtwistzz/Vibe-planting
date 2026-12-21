@@ -5,14 +5,16 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { Html, Outlines } from '@react-three/drei'
 import { RIG, tubePaths, type V3 } from '../config/rig'
 import { PARTS } from '../lib/parts'
-import { flowActive, useUi, type PartId } from '../store/ui'
+import { flowActive, useUi, type GrowthStage, type PartId } from '../store/ui'
 import { applySoil, flowMaterial, getMaterials, soilMaterial, type Mats } from './materials'
+import { BotanicalSprouts } from './Sprouts'
 
 export interface RigState {
   lightOn: boolean
   lux: number
   wetL: number      // 0 干 – 1 湿
   wetR: number
+  stage: GrowthStage
   online: boolean
   hq: boolean
   readout: (id: PartId) => string
@@ -44,7 +46,7 @@ function Part({ id, children, anchor }: { id: PartId; children: ReactNode; ancho
 
 function Lit({ children }: { children?: ReactNode }) {
   const { lit } = useContext(PartCtx)
-  return lit ? <Outlines thickness={2.2} color="#9bff6a" screenspace={false} transparent opacity={0.9} /> : (children ?? null)
+  return lit ? <Outlines thickness={2.0} color="#76df84" screenspace={false} transparent opacity={0.9} /> : (children ?? null)
 }
 
 function Box({ size, position, mat, rotation, cast = true, receive = true }: { size: V3; position: V3; mat: THREE.Material; rotation?: V3; cast?: boolean; receive?: boolean }) {
@@ -104,56 +106,6 @@ function Shelf({ m }: { m: Mats }) {
   )
 }
 
-// ---------- 育苗盒 + 椰糠 + 苗（苗只是示意） ----------
-/** 一列（3 格，前后排开）苗；col 0 = 西列，col 1 = 东列 */
-function Sprouts({ kind, col, seed, cellW, cellD, cols, rows, y }: { kind: 'pea' | 'radish'; col: number; seed: number; cellW: number; cellD: number; cols: number; rows: number; y: number }) {
-  const m = getMaterials(true)
-  const stems = useRef<THREE.InstancedMesh>(null)
-  const leaves = useRef<THREE.InstancedMesh>(null)
-  const per = RIG.sprout.perCell
-  const count = rows * per
-  useLayoutEffect(() => {
-    let s = seed
-    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647)
-    const o = new THREE.Object3D()
-    let k = 0
-    const c = col
-    for (let r = 0; r < rows; r++) for (let i = 0; i < per; i++) {
-      const x = (c - (cols - 1) / 2) * cellW + (rnd() - 0.5) * cellW * 0.7
-      const z = (r - (rows - 1) / 2) * cellD + (rnd() - 0.5) * cellD * 0.7
-      const h = RIG.sprout.height * (kind === 'pea' ? 1 : 0.72) * (0.7 + rnd() * 0.5)
-      const lean = (rnd() - 0.5) * 0.25
-      o.position.set(x, y + h / 2, z)
-      o.rotation.set(lean, rnd() * Math.PI, lean * 0.6)
-      o.scale.set(1, h, 1)
-      o.updateMatrix()
-      stems.current!.setMatrixAt(k, o.matrix)
-      for (let j = 0; j < 2; j++) {
-        const a = o.rotation.y + j * Math.PI
-        const ls = kind === 'pea' ? 7 : 5.5
-        o.position.set(x + Math.cos(a) * ls * 0.6, y + h, z + Math.sin(a) * ls * 0.6)
-        o.rotation.set(0.35, -a, 0)
-        o.scale.set(ls, 1, ls * (kind === 'pea' ? 0.62 : 0.8))
-        o.updateMatrix()
-        leaves.current!.setMatrixAt(k * 2 + j, o.matrix)
-      }
-      k++
-    }
-    stems.current!.instanceMatrix.needsUpdate = true
-    leaves.current!.instanceMatrix.needsUpdate = true
-  }, [kind, col, seed, cellW, cellD, cols, rows, y, per])
-  return (
-    <group>
-      <instancedMesh ref={stems} args={[undefined, undefined, count]} material={kind === 'pea' ? m.stemPea : m.stemRadish} castShadow>
-        <cylinderGeometry args={[0.9, 1.2, 1, 5]} />
-      </instancedMesh>
-      <instancedMesh ref={leaves} args={[undefined, undefined, count * 2]} material={kind === 'pea' ? m.leafPea : m.leafRadish} castShadow>
-        <sphereGeometry args={[1, 8, 4]} />
-      </instancedMesh>
-    </group>
-  )
-}
-
 /** 探头在豌豆列中间那格：相对盘中心的 x 偏移 */
 function probeOffsetX() {
   const { cells } = RIG.tray
@@ -161,7 +113,7 @@ function probeOffsetX() {
   return (col - (cells.cols - 1) / 2) * (cells.w / cells.cols)
 }
 
-function Tray({ side, wet, m }: { side: 'L' | 'R'; wet: number; m: Mats }) {
+function Tray({ side, wet, stage, m }: { side: 'L' | 'R'; wet: number; stage: GrowthStage; m: Mats }) {
   const { base, cells, gap, y, z } = RIG.tray
   const x = (side === 'L' ? -1 : 1) * (gap / 2 + base.w / 2)
   const soil = useMemo(() => soilMaterial(m.coir), [m.coir])
@@ -189,8 +141,8 @@ function Tray({ side, wet, m }: { side: 'L' | 'R'; wet: number; m: Mats }) {
             <Lit />
           </mesh>
         </group>
-        <Sprouts kind={RIG.planting.westCol} col={0} seed={side === 'L' ? 11 : 37} cellW={cw} cellD={cd} cols={cells.cols} rows={cells.rows} y={soilTop} />
-        <Sprouts kind={RIG.planting.eastCol} col={1} seed={side === 'L' ? 23 : 53} cellW={cw} cellD={cd} cols={cells.cols} rows={cells.rows} y={soilTop} />
+        <BotanicalSprouts kind={RIG.planting.westCol} col={0} seed={side === 'L' ? 11 : 37} cellW={cw} cellD={cd} cols={cells.cols} rows={cells.rows} y={soilTop} stage={stage} m={m} />
+        <BotanicalSprouts kind={RIG.planting.eastCol} col={1} seed={side === 'L' ? 23 : 53} cellW={cw} cellD={cd} cols={cells.cols} rows={cells.rows} y={soilTop} stage={stage} m={m} />
       </Part>
       {/* 土壤探头：豌豆列中间那格 */}
       <Part id={side === 'L' ? 'soilL' : 'soilR'} anchor={[probeX, soilTop + 60, 0]}>
@@ -245,7 +197,7 @@ function Tank({ m, flowing }: { m: Mats; flowing: boolean }) {
         </mesh>
         <mesh position={[RIG.checkValve.radius + 1, 40 + RIG.checkValve.offset, 0]} rotation={[0, 0, 0]}>
           <coneGeometry args={[3, 8, 3]} />
-          <meshStandardMaterial color="#9bff6a" emissive="#9bff6a" emissiveIntensity={0.6} />
+          <meshStandardMaterial color="#76df84" emissive="#76df84" emissiveIntensity={0.35} />
         </mesh>
       </Part>
     </group>
@@ -378,14 +330,14 @@ function Lights({ on, lux, hq }: { on: boolean; lux: number; hq: boolean }) {
           </mesh>
           <mesh position={[0, -thickness / 2 - 0.6, 0]}>
             <boxGeometry args={[length - 6, 1, width - 2]} />
-            <meshStandardMaterial color={on ? '#fff0f8' : '#2a2d2c'} emissive="#ffc4ea" emissiveIntensity={on ? 3.2 * k : 0} toneMapped={false} />
+            <meshStandardMaterial color={on ? '#fff4f9' : '#2a2d2c'} emissive="#f7cde4" emissiveIntensity={on ? 1.45 * k : 0} toneMapped={false} />
           </mesh>
         </group>
       ))}
       {on && (
         <>
           <primitive object={target} position={[0, RIG.tray.y, (zs[0] + zs[1]) / 2]} />
-          <spotLight position={[0, y - 10, (zs[0] + zs[1]) / 2]} angle={1.0} penumbra={0.85} intensity={k * 2.2} distance={1.0} decay={1.4} color="#ffe2f2" castShadow={hq} shadow-mapSize={[512, 512]}
+          <spotLight position={[0, y - 10, (zs[0] + zs[1]) / 2]} angle={1.18} penumbra={0.96} intensity={k * 0.92} distance={1.1} decay={1.5} color="#fff1f7" castShadow={hq} shadow-mapSize={[512, 512]}
             target={target} />
         </>
       )}
@@ -420,7 +372,7 @@ function Electronics({ m, online }: { m: Mats; online: boolean }) {
         ))}
         <mesh position={[e.w / 2 - 14, e.y + e.h - 14, e.z + e.d / 2 + 0.6]}>
           <circleGeometry args={[3.2, 16]} />
-          <meshStandardMaterial color={online ? '#9bff6a' : '#ff6b5f'} emissive={online ? '#9bff6a' : '#ff6b5f'} emissiveIntensity={3} toneMapped={false} />
+          <meshStandardMaterial color={online ? '#76df84' : '#f26b61'} emissive={online ? '#76df84' : '#f26b61'} emissiveIntensity={1.6} toneMapped={false} />
         </mesh>
       </Part>
       <Part id="camera" anchor={[cam.pos[0], cam.pos[1] + 30, cam.pos[2]]}>
@@ -432,7 +384,7 @@ function Electronics({ m, online }: { m: Mats; online: boolean }) {
           </mesh>
           {/* 视锥只在悬停/选中相机时显示，平时不抢画面 */}
           <lineSegments geometry={frustum} visible={camLit}>
-            <lineBasicMaterial color="#9bff6a" transparent opacity={0.7} toneMapped={false} />
+            <lineBasicMaterial color="#76df84" transparent opacity={0.65} toneMapped={false} />
           </lineSegments>
         </group>
         {/* 从上层板底垂下的支架 */}
@@ -512,8 +464,8 @@ export function Rig(s: RigState) {
     <group>
       <Shelf m={m} />
       <OpenBox w={RIG.leakTray.w} d={RIG.leakTray.d} h={RIG.leakTray.h} t={2} mat={m.leakTray} position={[0, RIG.shelf.levels[1], 0]} />
-      <Tray side="L" wet={s.wetL} m={m} />
-      <Tray side="R" wet={s.wetR} m={m} />
+      <Tray side="L" wet={s.wetL} stage={s.stage} m={m} />
+      <Tray side="R" wet={s.wetR} stage={s.stage} m={m} />
       <Tank m={m} flowing={flowing} />
       <Plumbing m={m} />
       <Lights on={s.lightOn} lux={s.lux} hq={s.hq} />

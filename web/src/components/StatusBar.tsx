@@ -24,17 +24,17 @@ function OutageBar({ now }: { now: number }) {
     <div className="flex flex-col gap-1" title="每天 0:00–6:00 宿舍断市电，这段时间系统靠充电宝和手机热点供电">
       <div className="flex items-center justify-between gap-2">
         <span className="label">POWER · 供电</span>
-        <span className={`text-[11px] ${active ? 'text-amber' : 'text-dim'}`}>{active ? '断电时段 · 充电宝供电' : '市电时段'}</span>
+        <span className={`text-[11px] ${active ? 'text-amber' : 'text-dim'}`}>{active ? '断电时段 · 充电宝' : '市电时段'}</span>
       </div>
-      <div className="relative h-2 w-44 overflow-hidden rounded-sm bg-ink-3 ring-1 ring-line">
+      <div className="relative h-1.5 w-40 overflow-hidden rounded-sm bg-ink-3 ring-1 ring-line">
         <div
-          className={`absolute inset-y-0 ${active ? 'bg-amber/45' : 'bg-amber/20'}`}
+          className={`absolute inset-y-0 ${active ? 'bg-amber/45' : 'bg-amber/18'}`}
           style={{ left: `${(a / 24) * 100}%`, width: `${((b - a) / 24) * 100}%`, backgroundImage: 'repeating-linear-gradient(135deg, transparent 0 3px, rgb(0 0 0 / .35) 3px 5px)' }}
         />
         {[6, 12, 18].map((x) => <div key={x} className="absolute inset-y-0 w-px bg-line" style={{ left: `${(x / 24) * 100}%` }} />)}
-        <div className="absolute -inset-y-px w-[2px] bg-sprout shadow-[0_0_6px_#9bff6a]" style={{ left: `calc(${(h / 24) * 100}% - 1px)` }} />
+        <div className="absolute -inset-y-px w-[2px] bg-sprout" style={{ left: `calc(${(h / 24) * 100}% - 1px)` }} />
       </div>
-      <div className="num flex w-44 justify-between text-[9px] text-mute"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      <div className="num flex w-40 justify-between text-[9px] text-mute"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
     </div>
   )
 }
@@ -54,10 +54,10 @@ export function StatusBar({ compact = false }: { compact?: boolean }) {
 
   if (compact) {
     return (
-      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+      <header className="flex items-center justify-between gap-3 border-b border-line bg-ink-2 px-4 py-2.5">
         <div className="flex items-baseline gap-2">
-          <span className="num glow text-2xl font-medium text-fg">{fmtTime(t).slice(0, 5)}</span>
-          <span className="num text-[11px] text-dim">Day {day}</span>
+          <span className="num text-xl font-medium text-fg">{fmtTime(t).slice(0, 5)}</span>
+          <span className="num text-[11px] text-sprout">Day {day}</span>
           {USE_MOCK && <span className="text-[10px] text-amber">模拟数据</span>}
         </div>
         <div className="flex items-center gap-2 text-[12px]">
@@ -71,42 +71,44 @@ export function StatusBar({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <header className="relative flex h-[68px] shrink-0 items-center gap-6 overflow-hidden border-b border-line bg-ink/70 px-5 backdrop-blur">
-      <div className="flex items-center gap-3 pr-2">
-        <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
-          <path d="M16 27V14M16 16c-5 0-8-3-8-8 5 0 8 3 8 8zm0 2c4 0 7-2.5 7-7-4 0-7 2.5-7 7z" stroke="#9bff6a" strokeWidth="2" fill="none" />
+    <header className="panel flex h-[56px] shrink-0 items-center gap-5 overflow-hidden px-4">
+      <div className="flex items-center gap-2.5 pr-1">
+        <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden>
+          <path d="M16 27V14M16 16c-5 0-8-3-8-8 5 0 8 3 8 8zm0 2c4 0 7-2.5 7-7-4 0-7 2.5-7 7z" stroke="#76df84" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
         </svg>
         <div className="leading-tight">
-          <div className="text-[13px] font-semibold tracking-wide">Vibe planting</div>
+          <div className="text-[13.5px] font-semibold tracking-tight text-fg">Vibe planting</div>
           {USE_MOCK
             ? <div className="text-[10px] text-amber" title="页面数据是本地生成的 10 天模拟数据，不是真实设备">模拟数据 · MOCK</div>
-            : <div className="label !text-[9px]">MISSION CONTROL · 任务控制台</div>}
+            : <div className="text-[10.5px] text-mute">自主园艺控制台</div>}
         </div>
       </div>
 
-      <div className="flex items-baseline gap-3">
-        <span className="num glow text-[34px] font-medium leading-none tracking-tight text-fg">{fmtTime(t)}</span>
+      <div className="h-7 w-px bg-line" />
+
+      <div className="flex items-baseline gap-2.5">
+        <span className="num text-[26px] font-medium leading-none tracking-tight text-fg">{fmtTime(t)}</span>
         <div className="flex flex-col leading-tight">
-          <span className="num text-[12px] text-dim">{fmtDate(t)} {fmtWeek(t)}</span>
-          <span className="label !text-[9px]">北京时间 · UTC+8</span>
+          <span className="num text-[11px] text-dim">{fmtDate(t)} {fmtWeek(t)}</span>
+          <span className="text-[9.5px] text-mute">北京时间 UTC+8</span>
         </div>
       </div>
 
       <div className="flex flex-col leading-tight">
-        <span className="label">MISSION DAY</span>
-        <span className="num text-[22px] font-medium text-sprout glow">Day {day}</span>
+        <span className="label">DAY</span>
+        <span className="num text-[18px] font-medium text-sprout">Day {day} <span className="text-[11px] text-mute">/ 10</span></span>
       </div>
 
-      <div className="h-9 w-px bg-line" />
+      <div className="h-7 w-px bg-line" />
 
       <div className="flex flex-col gap-0.5">
         <span className="label">DEVICE · 设备</span>
         {state.isError ? (
-          <span className="flex items-center gap-2 text-[13px] text-alert"><Dot tone="bad" />relay 连不上</span>
+          <span className="flex items-center gap-2 text-[12.5px] text-alert"><Dot tone="bad" />relay 连不上</span>
         ) : !s ? (
-          <span className="text-[13px] text-dim">连接中…</span>
+          <span className="text-[12.5px] text-dim">连接中…</span>
         ) : (
-          <span className="flex items-center gap-2 text-[13px]">
+          <span className="flex items-center gap-2 text-[12.5px]">
             <Dot tone={online ? 'ok' : 'bad'} pulse={online && snap.live} />
             <span className={online ? 'text-fg' : 'text-alert'}>{online ? '在线' : '离线'}</span>
             <span className="num text-[11px] text-dim">{snap.live ? `上报 ${fmtAgo(age)}` : '回放'}</span>
@@ -115,20 +117,21 @@ export function StatusBar({ compact = false }: { compact?: boolean }) {
       </div>
 
       <div className="flex flex-col gap-0.5">
-        <span className="label">WIFI · 信号</span>
-        <span className="flex items-center gap-2"><Bars n={rssiBars(rssi)} /><span className="num text-[12px] text-dim">{rssi ? `${Math.round(rssi)} dBm` : '—'}</span></span>
+        <span className="label">WIFI</span>
+        <span className="flex items-center gap-1.5"><Bars n={rssiBars(rssi)} /><span className="num text-[11.5px] text-dim">{rssi ? `${Math.round(rssi)} dBm` : '—'}</span></span>
       </div>
 
-      <div className="flex flex-col gap-0.5">
-        <span className="label">RELAY · 运行</span>
-        <span className="num text-[12px] text-dim">{s ? fmtDuration((now - s.relay_started_ms) / 1000) : '—'}</span>
+      <div className="hidden flex-col gap-0.5 xl:flex">
+        <span className="label">RELAY</span>
+        <span className="num text-[11.5px] text-dim">{s ? fmtDuration((now - s.relay_started_ms) / 1000) : '—'}</span>
       </div>
 
       <div className="ml-auto flex items-center gap-5">
         <OutageBar now={t} />
+        <div className="h-7 w-px bg-line" />
         <div className="flex flex-col items-end gap-0.5" title="T0 之后人类通过控制台或旧工作台下发的命令次数（加水不算）">
-          <span className="label">HUMAN · 人类干预</span>
-          <span className={`num text-[18px] leading-none ${s?.human_interventions ? 'text-human' : 'text-sprout'}`}>{s?.human_interventions ?? '—'}</span>
+          <span className="label">人工干预</span>
+          <span className={`num text-[17px] font-medium leading-none ${s?.human_interventions ? 'text-human' : 'text-sprout'}`}>{s?.human_interventions ?? '—'}</span>
         </div>
       </div>
     </header>

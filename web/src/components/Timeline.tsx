@@ -11,10 +11,10 @@ const SPEEDS = [
 ]
 
 const LANES: { key: string; zh: string; test: (m: Marker) => boolean; color: string }[] = [
-  { key: 'water', zh: '浇水', test: (m) => m.type === 'water.run', color: '#5cc8f2' },
-  { key: 'bot', zh: 'bot 决策', test: (m) => m.type === 'bot.decision' || m.type === 'bot.alert' || m.type === 'plan.put', color: '#9bff6a' },
-  { key: 'human', zh: '人类干预', test: (m) => m.type.startsWith('human.'), color: '#ffb02e' },
-  { key: 'sys', zh: '重启 / 异常', test: (m) => m.type === 'esp.reboot_detected' || m.type === 'esp.boot' || m.type === 'esp.pump_cap' || m.type.startsWith('anomaly.') || m.type === 'server.wake_bot', color: '#ff6b5f' },
+  { key: 'water', zh: '浇水', test: (m) => m.type === 'water.run', color: '#58bfe6' },
+  { key: 'bot', zh: 'bot 决策', test: (m) => m.type === 'bot.decision' || m.type === 'bot.alert' || m.type === 'plan.put', color: '#76df84' },
+  { key: 'human', zh: '人类干预', test: (m) => m.type.startsWith('human.'), color: '#f2a93b' },
+  { key: 'sys', zh: '重启 / 异常', test: (m) => m.type === 'esp.reboot_detected' || m.type === 'esp.boot' || m.type === 'esp.pump_cap' || m.type.startsWith('anomaly.') || m.type === 'server.wake_bot', color: '#f26b61' },
 ]
 
 export function Timeline({ compact = false }: { compact?: boolean }) {
@@ -123,10 +123,16 @@ export function Timeline({ compact = false }: { compact?: boolean }) {
           {Array.from({ length: days + 1 }, (_, i) => {
             const t = start + i * 86400_000
             if (t > end) return null
+            const pct = x(t)
+            const showLabel = (!compact || i % 2 === 0) && pct <= 93
             return (
-              <div key={i} className="absolute inset-y-0" style={{ left: `${x(t)}%` }}>
+              <div key={i} className="absolute inset-y-0" style={{ left: `${pct}%` }}>
                 <div className="h-full w-px bg-line" />
-                {(!compact || i % 2 === 0) && <span className="num absolute top-0 left-1 text-[9px] whitespace-nowrap text-mute">D{dayN(t, t0)} <span className="opacity-60">{fmtMD(t)}</span></span>}
+                {showLabel && (
+                  <span className="num absolute top-0 left-1 text-[9px] whitespace-nowrap text-mute">
+                    D{dayN(t, t0)}{pct < 86 && <span className="opacity-60"> {fmtMD(t)}</span>}
+                  </span>
+                )}
               </div>
             )
           })}
@@ -153,8 +159,8 @@ export function Timeline({ compact = false }: { compact?: boolean }) {
             </div>
           )}
           {/* 指针 */}
-          <div className="pointer-events-none absolute inset-y-0 w-[2px] -translate-x-1/2" style={{ left: `${x(ph)}%`, background: playhead == null ? '#9bff6a' : '#5cc8f2', boxShadow: `0 0 10px ${playhead == null ? '#9bff6a' : '#5cc8f2'}` }}>
-            <div className="absolute -top-0.5 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45" style={{ background: playhead == null ? '#9bff6a' : '#5cc8f2' }} />
+          <div className="pointer-events-none absolute inset-y-0 w-[2px] -translate-x-1/2" style={{ left: `${x(ph)}%`, background: playhead == null ? '#76df84' : '#58bfe6' }}>
+            <div className="absolute -top-0.5 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45" style={{ background: playhead == null ? '#76df84' : '#58bfe6' }} />
           </div>
         </div>
       </div>

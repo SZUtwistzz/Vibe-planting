@@ -151,7 +151,7 @@ function DecisionCards({ rows, status, onJump }: { rows: EventRow[]; status: str
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <label className="flex items-center gap-2 px-3 py-1.5 text-[11px] text-dim">
-        <input type="checkbox" checked={onlyDecisions} onChange={(e) => setOnly(e.target.checked)} className="accent-[#9bff6a]" />
+        <input type="checkbox" checked={onlyDecisions} onChange={(e) => setOnly(e.target.checked)} className="accent-[#76df84]" />
         隐藏例行检查（什么都没做的唤醒）
       </label>
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3">

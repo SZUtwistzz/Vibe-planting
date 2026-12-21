@@ -42,10 +42,10 @@ export function StateBox({ kind, title, hint }: { kind: 'loading' | 'empty' | 'e
 }
 
 export const SOURCE_STYLE: Record<string, { label: string; cls: string; color: string }> = {
-  server: { label: 'SRV', cls: 'text-[#8fb8ff]', color: '#8fb8ff' },
-  bot: { label: 'BOT', cls: 'text-sprout', color: '#9bff6a' },
-  esp: { label: 'ESP', cls: 'text-water', color: '#5cc8f2' },
-  human: { label: 'HUM', cls: 'text-human', color: '#ffb02e' },
+  server: { label: 'SRV', cls: 'text-[#8ab4f8]', color: '#8ab4f8' },
+  bot: { label: 'BOT', cls: 'text-sprout', color: '#76df84' },
+  esp: { label: 'ESP', cls: 'text-water', color: '#58bfe6' },
+  human: { label: 'HUM', cls: 'text-human', color: '#f2a93b' },
 }
 export const LEVEL_STYLE: Record<string, string> = {
   debug: 'text-mute', info: 'text-dim', warn: 'text-amber', error: 'text-alert',
